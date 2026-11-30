@@ -77,7 +77,7 @@ internal:
 
 ai:
   chat:
-    # 답변 만드는 쪽. mock 또는 server. 검색(AI-07)이 붙기 전까지 mock
+    # 답변 만드는 쪽. mock 또는 server. dev 는 server (application-dev.yml), prod 는 AI 서버가 없어 mock
     responder: mock
     # 사용자당 하루 질문 수 상한. 0 이면 끔 (MVP)
     daily-limit: 0
