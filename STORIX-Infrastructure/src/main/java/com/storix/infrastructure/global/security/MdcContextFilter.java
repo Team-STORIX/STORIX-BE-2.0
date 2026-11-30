@@ -20,7 +20,6 @@ import java.util.regex.Pattern;
 @Component
 public class MdcContextFilter extends OncePerRequestFilter {
 
-    private static final String TRACE_ID_HEADER = "X-Trace-Id";
     private static final Pattern TRACE_ID_PATTERN = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
     private static final String ALB_TRACE_ID_HEADER = "X-Amzn-Trace-Id";
@@ -38,8 +37,8 @@ public class MdcContextFilter extends OncePerRequestFilter {
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain filterChain
     ) throws ServletException, IOException {
-        String traceId = resolveTraceId(request.getHeader(TRACE_ID_HEADER));
-        response.setHeader(TRACE_ID_HEADER, traceId);
+        String traceId = resolveTraceId(request.getHeader(STORIXStatic.Mdc.TRACE_ID_HEADER));
+        response.setHeader(STORIXStatic.Mdc.TRACE_ID_HEADER, traceId);
 
         String uri = request.getRequestURI();
 
