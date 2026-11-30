@@ -15,8 +15,8 @@ class AiChatMetricsHelperTest {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         AiChatMetricsHelper helper = new AiChatMetricsHelper(registry, "server");
 
-        helper.recordUsage(null, 10, 5, 0);
-        helper.recordUsage(" ", 1, 1, 0);
+        helper.recordUsage(null, 10, 5, 0, 0);
+        helper.recordUsage(" ", 1, 1, 0, 0);
 
         assertThat(registry.get("ai.chat.tokens").tags("model", "unknown", "type", "input").counter().count()).isEqualTo(11);
     }

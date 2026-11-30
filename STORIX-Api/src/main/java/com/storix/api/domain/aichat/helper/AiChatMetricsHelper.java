@@ -50,10 +50,11 @@ public class AiChatMetricsHelper {
     }
 
     // 비용은 대시보드에서 모델별 단가를 곱해 계산. 모델 이름이 없어도 답변이 오류로 바뀌지 않게 unknown 으로
-    public void recordUsage(String model, int inputTokens, int outputTokens, int cacheReadTokens) {
+    public void recordUsage(String model, int inputTokens, int outputTokens, int cacheReadTokens, int cacheWriteTokens) {
         model = model == null || model.isBlank() ? UNKNOWN_MODEL : model;
         meterRegistry.counter(METRIC_TOKENS, "model", model, "type", "input").increment(inputTokens);
         meterRegistry.counter(METRIC_TOKENS, "model", model, "type", "output").increment(outputTokens);
         meterRegistry.counter(METRIC_TOKENS, "model", model, "type", "cache_read").increment(cacheReadTokens);
+        meterRegistry.counter(METRIC_TOKENS, "model", model, "type", "cache_write").increment(cacheWriteTokens);
     }
 }

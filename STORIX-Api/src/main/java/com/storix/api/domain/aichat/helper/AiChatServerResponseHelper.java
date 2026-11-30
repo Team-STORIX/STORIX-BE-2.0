@@ -149,18 +149,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             }
             case "done" -> {
                 AiServerDoneEvent done = objectMapper.readValue(data, AiServerDoneEvent.class);
-                for (AiServerUsage usage : done.usage() == null ? List.<AiServerUsage>of() : done.usage()) {
-                    log.atInfo()
-                            .addKeyValue("messageId", question.messageId())
-                            .addKeyValue("model", usage.model())
-                            .addKeyValue("inputTokens", usage.inputTokens())
-                            .addKeyValue("outputTokens", usage.outputTokens())
-                            .addKeyValue("cacheReadTokens", usage.cacheReadTokens())
-                            .addKeyValue("elapsedMs", done.elapsedMs())
-                            .log(">>> [AiChat] AI 답변 사용량");
-                    aiChatMetricsHelper.recordUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
-                            usage.cacheReadTokens());
-                }
+                recordUsage(question, done.usage(), "done", done.elapsedMs());
                 done.answerStatus().ifPresentOrElse(sink::done, () -> {
                     log.atError()
                             .addKeyValue("messageId", question.messageId())
@@ -172,6 +161,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             }
             case "error" -> {
                 AiServerErrorEvent error = objectMapper.readValue(data, AiServerErrorEvent.class);
+                recordUsage(question, error.usage(), "error", null);
                 log.atWarn()
                         .addKeyValue("messageId", question.messageId())
                         .addKeyValue("code", error.code())
@@ -182,6 +172,24 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             default -> {
                 return false;
             }
+        }
+    }
+
+    // done · error 사용량. 오류로 끝난 질문의 앞단 모델 비용까지. elapsedMs 는 done 만
+    private void recordUsage(AiChatQuestion question, List<AiServerUsage> usages, String event, Long elapsedMs) {
+        for (AiServerUsage usage : usages == null ? List.<AiServerUsage>of() : usages) {
+            log.atInfo()
+                    .addKeyValue("messageId", question.messageId())
+                    .addKeyValue("event", event)
+                    .addKeyValue("model", usage.model())
+                    .addKeyValue("inputTokens", usage.inputTokens())
+                    .addKeyValue("outputTokens", usage.outputTokens())
+                    .addKeyValue("cacheReadTokens", usage.cacheReadTokens())
+                    .addKeyValue("cacheWriteTokens", usage.cacheWriteTokens())
+                    .addKeyValue("elapsedMs", elapsedMs)
+                    .log(">>> [AiChat] AI 답변 사용량");
+            aiChatMetricsHelper.recordUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
+                    usage.cacheReadTokens(), usage.cacheWriteTokens());
         }
     }
 }
