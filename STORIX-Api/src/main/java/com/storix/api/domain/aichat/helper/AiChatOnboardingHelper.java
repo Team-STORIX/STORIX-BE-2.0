@@ -22,7 +22,6 @@ public final class AiChatOnboardingHelper {
 
     public static final List<String> EXAMPLE_QUESTIONS = List.of(
             "회귀 복수물 판타지 웹소설 추천해 줘",
-            "계약결혼 로판 중에 완결된 거 있어?",
             "집착남 나오는 웹툰 찾아 줘"
     );
 
