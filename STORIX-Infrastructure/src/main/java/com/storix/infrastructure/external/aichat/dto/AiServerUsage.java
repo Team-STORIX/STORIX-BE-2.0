@@ -4,6 +4,7 @@ public record AiServerUsage(
         String model,
         int inputTokens,
         int outputTokens,
-        int cacheReadTokens
+        int cacheReadTokens,
+        int cacheWriteTokens
 ) {
 }
