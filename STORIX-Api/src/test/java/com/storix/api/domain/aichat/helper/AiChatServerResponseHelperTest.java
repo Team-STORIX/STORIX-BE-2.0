@@ -127,7 +127,7 @@ class AiChatServerResponseHelperTest {
                 data: {"event":"works","recommendedWorks":[{"rank":1,"workId":3,"reason":"서재","matchedClues":[]},{"rank":2,"workId":5,"reason":"좋아요","matchedClues":[{"text":"로판","source":"GENRE"}]},{"rank":3,"workId":99,"reason":"후보 밖","matchedClues":[]}],"candidateWorkIds":[3,5,6],"pipelineVersion":"v1"}
 
                 event: done
-                data: {"event":"done","status":"OK","usage":[{"model":"claude-sonnet-5-5","inputTokens":10,"outputTokens":5,"cacheReadTokens":0}],"elapsedMs":1200}
+                data: {"event":"done","status":"OK","usage":[{"model":"claude-sonnet-5-5","inputTokens":10,"outputTokens":5,"cacheReadTokens":0,"cacheWriteTokens":7}],"elapsedMs":1200}
 
                 event: token
                 data: {"event":"token","text":"done 뒤는 무시"}
@@ -144,6 +144,7 @@ class AiChatServerResponseHelperTest {
                 "done:OK");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "input").counter().count()).isEqualTo(10);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "output").counter().count()).isEqualTo(5);
+        assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "cache_write").counter().count()).isEqualTo(7);
         assertThat(receivedToken.get()).isEqualTo(TOKEN);
 
         JsonNode body = MAPPER.readTree(receivedBody.get());
@@ -171,6 +172,23 @@ class AiChatServerResponseHelperTest {
         serve(200, sse).respond(question(), sink);
 
         assertThat(sink.events).containsExactly("error:INTERNAL:일시적인 오류로 검색하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+
+    @Test
+    @DisplayName("error 에 실린 사용량도 지표에 남긴다. cacheWriteTokens 가 없으면 0")
+    void recordErrorUsage() throws Exception {
+        String sse = """
+                event: error
+                data: {"event":"error","code":"SEARCH_UNAVAILABLE","message":"es down","usage":[{"model":"claude-haiku-5-5","inputTokens":30,"outputTokens":4,"cacheReadTokens":0}]}
+
+                """;
+
+        serve(200, sse).respond(question(), sink);
+
+        assertThat(sink.events).containsExactly("error:SEARCH_UNAVAILABLE:일시적인 오류로 검색하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "input").counter().count()).isEqualTo(30);
+        assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "output").counter().count()).isEqualTo(4);
+        assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "cache_write").counter().count()).isZero();
     }
 
     @Test
