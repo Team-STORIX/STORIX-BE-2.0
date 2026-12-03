@@ -12,6 +12,14 @@ public record AiServerWorksEvent(
         List<Long> candidateWorkIds,
         String pipelineVersion
 ) {
+    // 거르기 전 추천 ID. rank 순
+    public List<Long> rawRecommendedWorkIds() {
+        return (recommendedWorks == null ? List.<AiServerRecommendedWork>of() : recommendedWorks).stream()
+                .sorted(Comparator.comparingInt(AiServerRecommendedWork::rank))
+                .map(AiServerRecommendedWork::workId)
+                .toList();
+    }
+
     public List<AiServerRecommendedWork> trustedWorks(Collection<Long> excludedWorkIds, int max) {
         Set<Long> candidates = candidateWorkIds == null ? Set.of() : new HashSet<>(candidateWorkIds);
         Set<Long> excluded = new HashSet<>(excludedWorkIds);
