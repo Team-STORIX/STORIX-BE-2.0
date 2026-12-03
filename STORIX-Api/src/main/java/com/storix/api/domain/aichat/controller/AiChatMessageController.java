@@ -31,7 +31,7 @@ public class AiChatMessageController {
             질문을 저장하고 답변을 SSE 로 보냅니다. 이벤트 순서: progress → token(여러 번) → works → done, 실패하면 error.
             - progress: 진행 표시 ("작품 찾는 중…")
             - token: 말풍선에 글자를 이어 붙인다
-            - works: 카드 0~5개. 배열 순서가 추천 순위
+            - works: 카드 0~5개. 배열 순서가 추천 순위. dev · local 테스터에게만 평가용 debug { candidateWorkIds, rawRecommendedWorkIds } 가 붙는다
             - done: { messageId, status }. 입력창을 다시 켠다. messageId 는 이 답변의 ID
             - error: { code, message }. 오류 카드와 다시 시도. 다시 시도는 같은 질문을 다시 보낸다
             status 가 OK 이고 카드가 있으면 카드형, 그 밖(NO_RESULT · WORK_NOT_FOUND · OFF_TOPIC · 모르는 값)은 text 대화로 보여 주세요.
@@ -44,6 +44,6 @@ public class AiChatMessageController {
             @AuthenticationPrincipal AuthUserDetails authUser,
             @Valid @RequestBody AiChatMessageRequest request
     ) {
-        return aiChatMessageUseCase.send(authUser.getUserId(), request);
+        return aiChatMessageUseCase.send(authUser.getUserId(), authUser.getRole(), request);
     }
 }

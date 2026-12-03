@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatRecommendedWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksEvent;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
 import com.storix.domain.domains.works.domain.Genre;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
@@ -33,6 +37,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -41,7 +46,9 @@ import static org.mockito.Mockito.verify;
 class AiChatStreamSessionTest {
 
     private static final AiChatQuestion QUESTION =
-            new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of());
+            new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), false);
+
+    private static final AiChatWorksDebug DEBUG = new AiChatWorksDebug(List.of(1L, 2L), List.of(999L, 1L));
 
     @Mock
     private SseEmitter emitter;
@@ -77,7 +84,7 @@ class AiChatStreamSessionTest {
 
         session.token("조건에 가까운 ");
         session.token("작품이에요.");
-        session.works(List.of(raw(1, 1L), raw(2, 999L)), "mock");
+        session.works(List.of(raw(1, 1L), raw(2, 999L)), "mock", DEBUG);
         session.done(AiChatAnswerStatus.OK);
 
         ArgumentCaptor<String> worksJson = ArgumentCaptor.forClass(String.class);
@@ -96,7 +103,7 @@ class AiChatStreamSessionTest {
         given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
 
         session.token("찾았어요");
-        session.works(List.of(raw(1, 5L)), "v1");
+        session.works(List.of(raw(1, 5L)), "v1", DEBUG);
         session.done(AiChatAnswerStatus.OK);
 
         ArgumentCaptor<String> worksJson = ArgumentCaptor.forClass(String.class);
@@ -125,7 +132,7 @@ class AiChatStreamSessionTest {
 
         session.token("첫 ");
         session.token("글자");
-        session.works(List.of(raw(1, 1L)), "v1");
+        session.works(List.of(raw(1, 1L)), "v1", DEBUG);
         session.done(AiChatAnswerStatus.OK);
 
         assertThat(meterRegistry.get("ai.chat.first.token").tag("responder", "mock").timer().count()).isEqualTo(1);
@@ -172,5 +179,52 @@ class AiChatStreamSessionTest {
 
         assertThat(session.isFinished()).isTrue();
         verify(emitter).complete();
+    }
+
+    private AiChatWorksEvent sentWorksEvent() throws IOException {
+        ArgumentCaptor<SseEmitter.SseEventBuilder> sent = ArgumentCaptor.forClass(SseEmitter.SseEventBuilder.class);
+        verify(emitter, atLeastOnce()).send(sent.capture());
+        return sent.getAllValues().stream()
+                .flatMap(builder -> builder.build().stream())
+                .map(ResponseBodyEmitter.DataWithMediaType::getData)
+                .filter(AiChatWorksEvent.class::isInstance)
+                .map(AiChatWorksEvent.class::cast)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    @DisplayName("debug 대상이 아니면 works 이벤트에 debug 칸이 없다")
+    void noDebugForOthers() throws IOException {
+        given(worksCardService.findCards(any())).willReturn(Map.of(1L, card(1L)));
+
+        session.works(List.of(raw(1, 1L)), "v1", DEBUG);
+
+        AiChatWorksEvent event = sentWorksEvent();
+        assertThat(event.debug()).isNull();
+        assertThat(new ObjectMapper().writeValueAsString(event)).doesNotContain("debug");
+    }
+
+    @Test
+    @DisplayName("debug 대상이면 거르기 전 ID 를 그대로 보내고, 저장하는 작품 목록에는 넣지 않는다")
+    void debugForTester() throws IOException {
+        AiChatQuestion debugQuestion = new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), true);
+        AiChatStreamSession debugSession = new AiChatStreamSession(debugQuestion, emitter, aiChatMessageService,
+                worksCardService, new AiChatWorksJsonHelper(new ObjectMapper()),
+                new AiChatMetricsHelper(meterRegistry, "mock"), aiChatUsageLimitHelper);
+        given(worksCardService.findCards(any())).willReturn(Map.of(1L, card(1L)));
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+
+        debugSession.works(List.of(raw(1, 1L)), "v1", DEBUG);
+        debugSession.done(AiChatAnswerStatus.OK);
+
+        AiChatWorksEvent event = sentWorksEvent();
+        assertThat(event.recommendedWorks()).extracting(AiChatRecommendedWork::workId).containsExactly(1L);
+        assertThat(event.debug().candidateWorkIds()).containsExactly(1L, 2L);
+        assertThat(event.debug().rawRecommendedWorkIds()).containsExactly(999L, 1L);
+
+        ArgumentCaptor<String> worksJson = ArgumentCaptor.forClass(String.class);
+        verify(aiChatMessageService).saveAnswer(eq(10L), anyString(), any(), worksJson.capture(), eq("v1"));
+        assertThat(worksJson.getValue()).doesNotContain("candidateWorkIds").doesNotContain("999");
     }
 }

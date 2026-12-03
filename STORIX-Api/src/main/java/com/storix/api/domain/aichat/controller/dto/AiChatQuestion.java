@@ -13,10 +13,11 @@ public record AiChatQuestion(
         String question,
         boolean adultDefault,
         boolean adultVerified,
-        Set<WorksType> worksTypes
+        Set<WorksType> worksTypes,
+        boolean debug
 ) {
     public static AiChatQuestion of(Long userId, AiChatQuestionInfo saved, String question,
-                                    AiChatSettingInfo setting, boolean adultVerified) {
+                                    AiChatSettingInfo setting, boolean adultVerified, boolean debug) {
         return new AiChatQuestion(
                 userId,
                 saved.chatId(),
@@ -24,7 +25,8 @@ public record AiChatQuestion(
                 question,
                 setting.adultEnabled() && adultVerified,
                 adultVerified,
-                setting.worksTypes()
+                setting.worksTypes(),
+                debug
         );
     }
 }

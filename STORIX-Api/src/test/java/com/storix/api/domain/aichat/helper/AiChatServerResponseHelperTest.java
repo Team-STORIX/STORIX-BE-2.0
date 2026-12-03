@@ -103,7 +103,7 @@ class AiChatServerResponseHelperTest {
     }
 
     private static AiChatQuestion question() {
-        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON));
+        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), false);
     }
 
     @Test
@@ -140,7 +140,7 @@ class AiChatServerResponseHelperTest {
                 "progress:SEARCHING:작품 찾는 중…",
                 "token:이건 ",
                 "token:어때요",
-                "works:v1:[1=5]",
+                "works:v1:[1=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
                 "done:OK");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "input").counter().count()).isEqualTo(10);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "output").counter().count()).isEqualTo(5);

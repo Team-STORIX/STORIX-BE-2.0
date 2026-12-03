@@ -7,6 +7,7 @@ import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
 import com.storix.api.domain.aichat.controller.dto.AiChatRecommendedWork;
 import com.storix.api.domain.aichat.controller.dto.AiChatTokenEvent;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksEvent;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
@@ -74,7 +75,7 @@ public class AiChatStreamSession implements AiChatAnswerSink {
     }
 
     @Override
-    public void works(List<AiChatRawWork> recommended, String pipelineVersion) {
+    public void works(List<AiChatRawWork> recommended, String pipelineVersion, AiChatWorksDebug debug) {
         Map<Long, WorksCardInfo> cards = worksCardService.findCards(AiChatWorksJsonHelper.workIds(List.of(recommended)));
         this.works = recommended.stream()
                 .filter(work -> cards.containsKey(work.workId()))
@@ -83,7 +84,7 @@ public class AiChatStreamSession implements AiChatAnswerSink {
         List<AiChatRecommendedWork> cardsToSend = works.stream()
                 .map(work -> AiChatRecommendedWork.of(work, cards.get(work.workId()), question.adultVerified()))
                 .toList();
-        send("works", new AiChatWorksEvent(cardsToSend, pipelineVersion));
+        send("works", new AiChatWorksEvent(cardsToSend, pipelineVersion, question.debug() ? debug : null));
     }
 
     @Override

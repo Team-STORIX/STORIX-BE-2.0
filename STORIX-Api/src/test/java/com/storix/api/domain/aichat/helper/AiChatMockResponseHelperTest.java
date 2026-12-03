@@ -2,6 +2,7 @@ package com.storix.api.domain.aichat.helper;
 
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.works.domain.Genre;
 import com.storix.domain.domains.works.domain.WorksType;
@@ -67,7 +68,7 @@ class AiChatMockResponseHelperTest {
     }
 
     private static AiChatQuestion question(String text, boolean adultDefault) {
-        return new AiChatQuestion(1L, 10L, 100L, text, adultDefault, adultDefault, Set.of());
+        return new AiChatQuestion(1L, 10L, 100L, text, adultDefault, adultDefault, Set.of(), false);
     }
 
     @Test
@@ -134,7 +135,7 @@ class AiChatMockResponseHelperTest {
 
         @Override public void progress(String step, String message) { }
         @Override public void token(String text) { }
-        @Override public void works(List<AiChatRawWork> works, String pipelineVersion) {
+        @Override public void works(List<AiChatRawWork> works, String pipelineVersion, AiChatWorksDebug debug) {
             this.workIds = works.stream().map(AiChatRawWork::workId).toList();
         }
         @Override public void done(AiChatAnswerStatus status) { this.status = status; }

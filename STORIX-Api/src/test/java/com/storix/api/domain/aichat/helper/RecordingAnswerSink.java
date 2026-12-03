@@ -1,6 +1,7 @@
 package com.storix.api.domain.aichat.helper;
 
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 
 import java.util.ArrayList;
@@ -21,8 +22,9 @@ class RecordingAnswerSink implements AiChatAnswerSink {
     }
 
     @Override
-    public void works(List<AiChatRawWork> works, String pipelineVersion) {
-        events.add("works:" + pipelineVersion + ":" + works.stream().map(w -> w.rank() + "=" + w.workId()).toList());
+    public void works(List<AiChatRawWork> works, String pipelineVersion, AiChatWorksDebug debug) {
+        events.add("works:" + pipelineVersion + ":" + works.stream().map(w -> w.rank() + "=" + w.workId()).toList()
+                + ":candidates=" + debug.candidateWorkIds() + ":raw=" + debug.rawRecommendedWorkIds());
     }
 
     @Override

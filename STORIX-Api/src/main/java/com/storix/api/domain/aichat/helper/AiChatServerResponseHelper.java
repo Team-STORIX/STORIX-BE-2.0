@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
 import com.storix.domain.domains.library.service.LibraryService;
@@ -144,7 +145,9 @@ public class AiChatServerResponseHelper implements AiChatResponder {
                                         .map(clue -> new AiChatMatchedClue(clue.text(), clue.source()))
                                         .toList()
                         ))
-                        .toList(), works.pipelineVersion());
+                        .toList(), works.pipelineVersion(),
+                        new AiChatWorksDebug(works.candidateWorkIds() == null ? List.of() : works.candidateWorkIds(),
+                                works.rawRecommendedWorkIds()));
                 return false;
             }
             case "done" -> {
