@@ -3,6 +3,8 @@ package com.storix.api.domain.aichat.helper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatDoneEvent;
+import com.storix.api.domain.aichat.controller.dto.AiChatErrorDebug;
+import com.storix.api.domain.aichat.controller.dto.AiChatErrorEvent;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
@@ -213,6 +215,61 @@ class AiChatStreamSessionTest {
         AiChatWorksEvent event = sentWorksEvent();
         assertThat(event.debug()).isNull();
         assertThat(new ObjectMapper().writeValueAsString(event)).doesNotContain("debug");
+    }
+
+    @Test
+    @DisplayName("debug 대상이 아니면 error 이벤트에 debug 칸이 없다")
+    void noErrorDebugForOthers() throws IOException {
+        session.error("SEARCH_UNAVAILABLE", "잠시 후 다시 시도해 주세요.", new AiChatErrorDebug(DONE_DEBUG.usage()));
+
+        AiChatErrorEvent event = sentEvent(AiChatErrorEvent.class);
+        assertThat(event.debug()).isNull();
+        assertThat(new ObjectMapper().writeValueAsString(event)).doesNotContain("debug");
+    }
+
+    @Test
+    @DisplayName("debug 대상이면 error 이벤트에 오류 전까지 쓴 사용량을, AI 서버에 닿기 전 실패면 빈 목록을 보낸다")
+    void errorDebugForTester() throws IOException {
+        AiChatStreamSession debugSession = debugSession();
+        debugSession.error("SEARCH_UNAVAILABLE", "잠시 후 다시 시도해 주세요.", new AiChatErrorDebug(DONE_DEBUG.usage()));
+
+        assertThat(new ObjectMapper().writeValueAsString(sentEvent(AiChatErrorEvent.class))).contains(
+                "\"code\":\"SEARCH_UNAVAILABLE\"",
+                "\"debug\":{\"usage\":[{\"model\":\"claude-sonnet-5-5\",\"inputTokens\":10,"
+                        + "\"outputTokens\":5,\"cacheReadTokens\":3,\"cacheWriteTokens\":7}]}");
+
+        AiChatStreamSession beforeServer = debugSession();
+        beforeServer.error("INTERNAL", "잠시 후 다시 시도해 주세요.");
+        ArgumentCaptor<SseEmitter.SseEventBuilder> sent = ArgumentCaptor.forClass(SseEmitter.SseEventBuilder.class);
+        verify(emitter, atLeastOnce()).send(sent.capture());
+        AiChatErrorEvent last = sent.getAllValues().stream()
+                .flatMap(builder -> builder.build().stream())
+                .map(ResponseBodyEmitter.DataWithMediaType::getData)
+                .filter(AiChatErrorEvent.class::isInstance)
+                .map(AiChatErrorEvent.class::cast)
+                .reduce((first, second) -> second)
+                .orElseThrow();
+        assertThat(last.debug().usage()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("debug 대상이면 답변 저장 실패 error 에도 done 의 사용량을 보낸다")
+    void saveFailedErrorKeepsUsage() throws IOException {
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any()))
+                .willThrow(new IllegalStateException("DB"));
+
+        debugSession().done(AiChatAnswerStatus.OK, DONE_DEBUG);
+
+        AiChatErrorEvent event = sentEvent(AiChatErrorEvent.class);
+        assertThat(event.code()).isEqualTo("INTERNAL");
+        assertThat(event.debug().usage()).isEqualTo(DONE_DEBUG.usage());
+    }
+
+    private AiChatStreamSession debugSession() {
+        AiChatQuestion debugQuestion = new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), true);
+        return new AiChatStreamSession(debugQuestion, emitter, aiChatMessageService,
+                worksCardService, new AiChatWorksJsonHelper(new ObjectMapper()),
+                new AiChatMetricsHelper(meterRegistry, "mock"), aiChatUsageLimitHelper);
     }
 
     @Test

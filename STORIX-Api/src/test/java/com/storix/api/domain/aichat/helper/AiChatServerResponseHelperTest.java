@@ -185,7 +185,8 @@ class AiChatServerResponseHelperTest {
 
         serve(200, sse).respond(question(), sink);
 
-        assertThat(sink.events).containsExactly("error:SEARCH_UNAVAILABLE:일시적인 오류로 검색하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        assertThat(sink.events).containsExactly("error:SEARCH_UNAVAILABLE:일시적인 오류로 검색하지 못했어요. 잠시 후 다시 시도해 주세요."
+                + ":usage=[AiChatUsage[model=claude-haiku-5-5, inputTokens=30, outputTokens=4, cacheReadTokens=0, cacheWriteTokens=0]]");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "input").counter().count()).isEqualTo(30);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "output").counter().count()).isEqualTo(4);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "cache_write").counter().count()).isZero();
