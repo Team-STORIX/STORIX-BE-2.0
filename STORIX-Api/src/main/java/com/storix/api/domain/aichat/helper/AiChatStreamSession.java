@@ -1,5 +1,6 @@
 package com.storix.api.domain.aichat.helper;
 
+import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatDoneEvent;
 import com.storix.api.domain.aichat.controller.dto.AiChatErrorEvent;
 import com.storix.api.domain.aichat.controller.dto.AiChatProgressEvent;
@@ -88,14 +89,14 @@ public class AiChatStreamSession implements AiChatAnswerSink {
     }
 
     @Override
-    public void done(AiChatAnswerStatus answerStatus) {
+    public void done(AiChatAnswerStatus answerStatus, AiChatDoneDebug debug) {
         AiChatAnswerStatus status = answerStatus == AiChatAnswerStatus.OK && works.isEmpty()
                 ? AiChatAnswerStatus.NO_RESULT
                 : answerStatus;
         try {
             Long answerId = aiChatMessageService.saveAnswer(question.chatId(), content.toString(), status,
                     aiChatWorksJson.write(works), pipelineVersion);
-            send("done", new AiChatDoneEvent(answerId, status.name()));
+            send("done", new AiChatDoneEvent(answerId, status.name(), question.debug() ? debug : null));
             aiChatMetricsHelper.recordAnswer(status.name(), AiChatMetricsHelper.NO_ERROR, System.nanoTime() - startedNanos);
             aiChatUsageLimitHelper.record(question.userId());
         } catch (RuntimeException e) {
