@@ -1,9 +1,11 @@
 package com.storix.api.domain.aichat.helper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatUsage;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
@@ -153,7 +155,11 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             case "done" -> {
                 AiServerDoneEvent done = objectMapper.readValue(data, AiServerDoneEvent.class);
                 recordUsage(question, done.usage(), "done", done.elapsedMs());
-                done.answerStatus().ifPresentOrElse(sink::done, () -> {
+                AiChatDoneDebug debug = new AiChatDoneDebug(done.elapsedMs(), (done.usage() == null ? List.<AiServerUsage>of() : done.usage()).stream()
+                        .map(usage -> new AiChatUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
+                                usage.cacheReadTokens(), usage.cacheWriteTokens()))
+                        .toList());
+                done.answerStatus().ifPresentOrElse(status -> sink.done(status, debug), () -> {
                     log.atError()
                             .addKeyValue("messageId", question.messageId())
                             .addKeyValue("status", done.status())

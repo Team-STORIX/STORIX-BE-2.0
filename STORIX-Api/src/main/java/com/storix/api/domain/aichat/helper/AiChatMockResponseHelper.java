@@ -1,5 +1,6 @@
 package com.storix.api.domain.aichat.helper;
 
+import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatMockPick;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
@@ -80,7 +81,7 @@ public class AiChatMockResponseHelper implements AiChatResponder {
         }
         Thread.sleep(TOKEN_DELAY_MILLIS);
         sink.works(works, PIPELINE_VERSION, AiChatWorksDebug.EMPTY);
-        sink.done(status);
+        sink.done(status, AiChatDoneDebug.EMPTY);
     }
 
     private boolean includeAdult(String text, boolean adultDefault) {

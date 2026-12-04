@@ -141,7 +141,7 @@ class AiChatServerResponseHelperTest {
                 "token:이건 ",
                 "token:어때요",
                 "works:v1:[1=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
-                "done:OK");
+                "done:OK:elapsedMs=1200:usage=[AiChatUsage[model=claude-sonnet-5-5, inputTokens=10, outputTokens=5, cacheReadTokens=0, cacheWriteTokens=7]]");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "input").counter().count()).isEqualTo(10);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "output").counter().count()).isEqualTo(5);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "cache_write").counter().count()).isEqualTo(7);

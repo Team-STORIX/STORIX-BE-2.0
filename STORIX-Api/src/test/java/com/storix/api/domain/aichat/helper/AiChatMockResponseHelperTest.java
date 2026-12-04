@@ -1,5 +1,6 @@
 package com.storix.api.domain.aichat.helper;
 
+import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
@@ -138,7 +139,7 @@ class AiChatMockResponseHelperTest {
         @Override public void works(List<AiChatRawWork> works, String pipelineVersion, AiChatWorksDebug debug) {
             this.workIds = works.stream().map(AiChatRawWork::workId).toList();
         }
-        @Override public void done(AiChatAnswerStatus status) { this.status = status; }
+        @Override public void done(AiChatAnswerStatus status, AiChatDoneDebug debug) { this.status = status; }
         @Override public void error(String code, String message) { this.errorCode = code; }
     }
 }
