@@ -163,6 +163,9 @@ public class SecurityConfig {
                                 // [AdultVerification] 이력 삭제도 테스터(TESTER) 만
                                 .requestMatchers("/api/v1/adult-verifications/tester/**").hasRole("TESTER")
 
+                                // [AiChat] 평가용 AI 검색 원본 스트림도 테스터(TESTER) 만
+                                .requestMatchers("/api/v1/ai/chat/tester/search/**").hasRole("TESTER")
+
                                 .anyRequest().hasRole("READER")
                 )
 
