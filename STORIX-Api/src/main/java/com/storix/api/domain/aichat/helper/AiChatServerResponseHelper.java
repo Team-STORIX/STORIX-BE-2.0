@@ -1,9 +1,12 @@
 package com.storix.api.domain.aichat.helper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
+import com.storix.api.domain.aichat.controller.dto.AiChatErrorDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatUsage;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
@@ -153,12 +156,14 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             case "done" -> {
                 AiServerDoneEvent done = objectMapper.readValue(data, AiServerDoneEvent.class);
                 recordUsage(question, done.usage(), "done", done.elapsedMs());
-                done.answerStatus().ifPresentOrElse(sink::done, () -> {
+                List<AiChatUsage> usage = toAppUsage(done.usage());
+                done.answerStatus().ifPresentOrElse(status -> sink.done(status, new AiChatDoneDebug(done.elapsedMs(), usage)), () -> {
                     log.atError()
                             .addKeyValue("messageId", question.messageId())
                             .addKeyValue("status", done.status())
                             .log(">>> [AiChat] AI 서버가 모르는 결과 상태를 보냄");
-                    sink.error(AiServerErrorEvent.INTERNAL, AiServerErrorEvent.appMessage(AiServerErrorEvent.INTERNAL));
+                    sink.error(AiServerErrorEvent.INTERNAL, AiServerErrorEvent.appMessage(AiServerErrorEvent.INTERNAL),
+                            new AiChatErrorDebug(usage));
                 });
                 return true;
             }
@@ -169,13 +174,21 @@ public class AiChatServerResponseHelper implements AiChatResponder {
                         .addKeyValue("messageId", question.messageId())
                         .addKeyValue("code", error.code())
                         .log(">>> [AiChat] AI 서버 오류 응답");
-                sink.error(error.appCode(), AiServerErrorEvent.appMessage(error.appCode()));
+                sink.error(error.appCode(), AiServerErrorEvent.appMessage(error.appCode()),
+                        new AiChatErrorDebug(toAppUsage(error.usage())));
                 return true;
             }
             default -> {
                 return false;
             }
         }
+    }
+
+    private List<AiChatUsage> toAppUsage(List<AiServerUsage> usages) {
+        return (usages == null ? List.<AiServerUsage>of() : usages).stream()
+                .map(usage -> new AiChatUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
+                        usage.cacheReadTokens(), usage.cacheWriteTokens()))
+                .toList();
     }
 
     // done · error 사용량. 오류로 끝난 질문의 앞단 모델 비용까지. elapsedMs 는 done 만

@@ -141,7 +141,7 @@ class AiChatServerResponseHelperTest {
                 "token:이건 ",
                 "token:어때요",
                 "works:v1:[1=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
-                "done:OK");
+                "done:OK:elapsedMs=1200:usage=[AiChatUsage[model=claude-sonnet-5-5, inputTokens=10, outputTokens=5, cacheReadTokens=0, cacheWriteTokens=7]]");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "input").counter().count()).isEqualTo(10);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "output").counter().count()).isEqualTo(5);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "cache_write").counter().count()).isEqualTo(7);
@@ -185,7 +185,8 @@ class AiChatServerResponseHelperTest {
 
         serve(200, sse).respond(question(), sink);
 
-        assertThat(sink.events).containsExactly("error:SEARCH_UNAVAILABLE:일시적인 오류로 검색하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        assertThat(sink.events).containsExactly("error:SEARCH_UNAVAILABLE:일시적인 오류로 검색하지 못했어요. 잠시 후 다시 시도해 주세요."
+                + ":usage=[AiChatUsage[model=claude-haiku-5-5, inputTokens=30, outputTokens=4, cacheReadTokens=0, cacheWriteTokens=0]]");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "input").counter().count()).isEqualTo(30);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "output").counter().count()).isEqualTo(4);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-haiku-5-5", "type", "cache_write").counter().count()).isZero();
