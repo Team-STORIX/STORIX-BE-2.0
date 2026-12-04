@@ -2,6 +2,7 @@ package com.storix.api.domain.aichat.helper;
 
 import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatDoneEvent;
+import com.storix.api.domain.aichat.controller.dto.AiChatErrorDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatErrorEvent;
 import com.storix.api.domain.aichat.controller.dto.AiChatProgressEvent;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
@@ -101,20 +102,21 @@ public class AiChatStreamSession implements AiChatAnswerSink {
             aiChatUsageLimitHelper.record(question.userId());
         } catch (RuntimeException e) {
             log.error(">>> [AiChat] 답변 저장 실패 messageId={}", question.messageId(), e);
-            send("error", new AiChatErrorEvent("INTERNAL", SAVE_FAILED_MESSAGE));
+            send("error", new AiChatErrorEvent("INTERNAL", SAVE_FAILED_MESSAGE,
+                    question.debug() ? new AiChatErrorDebug(debug.usage()) : null));
             aiChatMetricsHelper.recordAnswer(AiChatAnswerStatus.ERROR.name(), "INTERNAL", System.nanoTime() - startedNanos);
         }
         finish();
     }
 
     @Override
-    public void error(String code, String message) {
+    public void error(String code, String message, AiChatErrorDebug debug) {
         try {
             aiChatMessageService.saveAnswer(question.chatId(), message, AiChatAnswerStatus.ERROR, null, pipelineVersion);
         } catch (RuntimeException e) {
             log.error(">>> [AiChat] 오류 답변 저장 실패 messageId={}", question.messageId(), e);
         }
-        send("error", new AiChatErrorEvent(code, message));
+        send("error", new AiChatErrorEvent(code, message, question.debug() ? debug : null));
         aiChatMetricsHelper.recordAnswer(AiChatAnswerStatus.ERROR.name(), code, System.nanoTime() - startedNanos);
         finish();
     }

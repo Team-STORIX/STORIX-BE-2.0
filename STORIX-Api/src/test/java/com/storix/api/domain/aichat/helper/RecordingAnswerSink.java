@@ -1,6 +1,7 @@
 package com.storix.api.domain.aichat.helper;
 
 import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
+import com.storix.api.domain.aichat.controller.dto.AiChatErrorDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
@@ -34,7 +35,7 @@ class RecordingAnswerSink implements AiChatAnswerSink {
     }
 
     @Override
-    public void error(String code, String message) {
-        events.add("error:" + code + ":" + message);
+    public void error(String code, String message, AiChatErrorDebug debug) {
+        events.add("error:" + code + ":" + message + (debug.usage().isEmpty() ? "" : ":usage=" + debug.usage()));
     }
 }
