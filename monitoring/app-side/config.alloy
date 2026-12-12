@@ -219,3 +219,32 @@ prometheus.remote_write "grafana_cloud" {
     }
   }
 }
+
+// 앱이 보낸 트레이스를 받아 Grafana Cloud Tempo 로 넘긴다. 포트를 열지 않아 storix-net 안에서만 받는다
+otelcol.receiver.otlp "traces" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    traces = [otelcol.processor.batch.traces.input]
+  }
+}
+
+otelcol.processor.batch "traces" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.auth.basic "tempo" {
+  username = sys.env("GRAFANA_CLOUD_TEMPO_USER")
+  password = sys.env("GRAFANA_CLOUD_TOKEN")
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = sys.env("GRAFANA_CLOUD_TEMPO_URL")
+    auth     = otelcol.auth.basic.tempo.handler
+  }
+}
