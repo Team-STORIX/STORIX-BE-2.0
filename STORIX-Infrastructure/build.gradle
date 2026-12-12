@@ -10,6 +10,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+    // 요청별 트레이스. OTel 로 만들고 OTLP 로 내보낸다
+    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+    implementation 'io.github.openfeign:feign-micrometer'
+    implementation 'net.ttddyy.observation:datasource-micrometer-spring-boot:1.5.1'
     implementation 'net.logstash.logback:logstash-logback-encoder:8.0'
     implementation 'org.springframework.boot:spring-boot-starter-cache'
     api 'org.springframework.cloud:spring-cloud-starter-openfeign'
