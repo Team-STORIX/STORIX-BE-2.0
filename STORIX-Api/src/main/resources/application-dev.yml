@@ -11,3 +11,9 @@ spring:
 ai:
   chat:
     responder: server
+
+# 트레이스는 같은 서버 Alloy 로 보내 Grafana Cloud Tempo 로 넘긴다
+management:
+  otlp:
+    tracing:
+      endpoint: http://storix-alloy:4318/v1/traces
