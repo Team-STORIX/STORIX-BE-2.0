@@ -2,8 +2,9 @@ package com.storix.domain.domains.topicroom.exception;
 
 import com.storix.common.code.ErrorCode;
 import com.storix.common.exception.STORIXCodeException;
+import com.storix.common.exception.STORIXSingletonException;
 
-public class TopicRoomAlreadyExistsException extends STORIXCodeException {
+public class TopicRoomAlreadyExistsException extends STORIXSingletonException {
 
     public static final STORIXCodeException EXCEPTION = new TopicRoomAlreadyExistsException();
 

@@ -2,8 +2,9 @@ package com.storix.domain.domains.event.exception;
 
 import com.storix.common.code.ErrorCode;
 import com.storix.common.exception.STORIXCodeException;
+import com.storix.common.exception.STORIXSingletonException;
 
-public class StoryCardEventNotActiveException extends STORIXCodeException {
+public class StoryCardEventNotActiveException extends STORIXSingletonException {
 
     public static final STORIXCodeException EXCEPTION = new StoryCardEventNotActiveException();
 
