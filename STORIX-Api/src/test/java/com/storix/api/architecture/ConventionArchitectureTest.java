@@ -1,6 +1,10 @@
 package com.storix.api.architecture;
 
 import com.storix.common.annotation.UseCase;
+import com.storix.common.exception.STORIXCookieException;
+import com.storix.common.exception.STORIXSingletonException;
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -87,6 +91,16 @@ class ConventionArchitectureTest {
                 .orShould().callConstructor(IllegalStateException.class, String.class)
                 .orShould().callConstructor(IllegalStateException.class, Throwable.class)
                 .orShould().callConstructor(IllegalStateException.class, String.class, Throwable.class);
+        rule.check(classes);
+    }
+
+    @Test
+    @DisplayName("싱글톤 예외(EXCEPTION 상수)는 STORIXSingletonException 을 상속해 스택을 남기지 않는다")
+    void singletonExceptionHasNoStackTrace() {
+        ArchRule rule = classes().that(DescribedPredicate.<JavaClass>describe("EXCEPTION 상수를 가진 예외",
+                        c -> c.isAssignableTo(RuntimeException.class) && c.tryGetField("EXCEPTION").isPresent()))
+                .should().beAssignableTo(STORIXSingletonException.class)
+                .orShould().beAssignableTo(STORIXCookieException.class);
         rule.check(classes);
     }
 
