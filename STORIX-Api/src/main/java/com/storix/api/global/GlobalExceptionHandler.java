@@ -8,6 +8,8 @@ import com.storix.common.payload.FieldErrorResponse;
 import com.storix.common.exception.STORIXCodeException;
 import com.storix.common.exception.STORIXDynamicException;
 import com.storix.common.exception.STORIXCookieException;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +44,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
+    private static final String TRACE_ERROR_CODE = "error.code";
+
     private final CookieHelper cookieHelper;
+    private final Tracer tracer;
 
     @ExceptionHandler(STORIXCodeException.class)
     public ResponseEntity<ErrorResponse> STORIXCodeExceptionHandler (STORIXCodeException ex) {
@@ -51,6 +56,7 @@ public class GlobalExceptionHandler {
         // 상세 사유는 4xx 일 때만 응답에 실음. 5xx 는 내부 사정이라 로그에만
         boolean withDetail = ex instanceof STORIXDynamicException && errorCode.getHttpStatus().is4xxClientError();
         ErrorResponse response = withDetail ? ErrorResponse.withDetail(errorCode, ex.getMessage()) : new ErrorResponse(errorCode);
+        recordOnTrace(errorCode, ex);
 
         // 5xx 는 알림이 가도록 ERROR · 스택 · 상세 메시지
         if (errorCode.getHttpStatus().is5xxServerError()) {
@@ -314,6 +320,7 @@ public class GlobalExceptionHandler {
 
         ErrorCode errorCode = ErrorCode.INTERNAL_SERVER_ERROR;
         ErrorResponse response = new ErrorResponse(errorCode);
+        recordOnTrace(errorCode, e);
 
         // 응답 직렬화 실패라 서버 결함이다
         log.error(">>> [Http] 처리 실패 code={} status={} message={}",
@@ -372,6 +379,7 @@ public class GlobalExceptionHandler {
 
         ErrorCode errorCode = ErrorCode.UNHANDLED_ERROR;
         ErrorResponse response = new ErrorResponse(errorCode);
+        recordOnTrace(errorCode, e);
 
         log.error(">>> [Http] 처리 실패 code={} status={} message={}",
                 errorCode.getCode(), errorCode.getHttpStatus().value(), errorCode.getMessage(), e);
@@ -379,6 +387,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
                 .body(response);
+    }
+
+    // 처리된 예외는 Spring 이 구간에 안 남겨 직접 기록. 에러 코드는 전부, 에러 표시는 5xx 만
+    private void recordOnTrace(ErrorCode errorCode, Throwable ex) {
+        Span span = tracer.currentSpan();
+        if (span == null) {
+            return;
+        }
+        span.tag(TRACE_ERROR_CODE, errorCode.getCode());
+        if (errorCode.getHttpStatus().is5xxServerError()) {
+            span.error(ex);
+        }
     }
 
     private void warnFailure(ErrorCode errorCode) {

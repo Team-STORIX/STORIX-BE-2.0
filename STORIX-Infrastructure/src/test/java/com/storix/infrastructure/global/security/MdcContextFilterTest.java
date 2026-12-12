@@ -4,6 +4,9 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.storix.common.utils.STORIXStatic;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.TraceContext;
+import io.micrometer.tracing.Tracer;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,11 +22,14 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 @DisplayName("[로깅] MDC 상관키 필터")
 class MdcContextFilterTest {
 
-    private final MdcContextFilter filter = new MdcContextFilter();
+    // 트레이싱이 꺼진 상태. 켜진 상태는 아래 테스트에서 따로 만든다
+    private final MdcContextFilter filter = new MdcContextFilter(Tracer.NOOP);
 
     private static final String HEADER = "X-Trace-Id";
 
@@ -68,6 +74,50 @@ class MdcContextFilterTest {
         String traceId = captured.get(STORIXStatic.Mdc.TRACE_ID);
         assertThat(traceId).hasSize(32);
         assertThat(response.getHeader(HEADER)).isEqualTo(traceId);
+    }
+
+    @Test
+    @DisplayName("트레이싱이 켜져 있으면 구간의 traceId 를 응답 헤더로 돌려주고, 헤더 값은 쓰지 않는다")
+    void usesSpanTraceIdWhenTracing() throws Exception {
+        String spanTraceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+        MdcContextFilter tracingFilter = new MdcContextFilter(tracerWithTraceId(spanTraceId));
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/works/1");
+        request.addHeader(HEADER, "a1b2c3d4");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        tracingFilter.doFilter(request, response, capturingChain);
+
+        assertThat(response.getHeader(HEADER)).isEqualTo(spanTraceId);
+    }
+
+    @Test
+    @DisplayName("트레이싱이 켜져 있으면 MDC 의 traceId 는 Micrometer 몫이라 넣지도 지우지도 않는다")
+    void leavesMdcTraceIdToMicrometer() throws Exception {
+        String spanTraceId = "4bf92f3577b34da6a3ce929d0e0e4736";
+        MdcContextFilter tracingFilter = new MdcContextFilter(tracerWithTraceId(spanTraceId));
+        MDC.put(STORIXStatic.Mdc.TRACE_ID, spanTraceId);
+        try {
+            tracingFilter.doFilter(
+                    new MockHttpServletRequest("GET", "/api/v1/works/1"),
+                    new MockHttpServletResponse(),
+                    capturingChain
+            );
+
+            assertThat(captured.get(STORIXStatic.Mdc.TRACE_ID)).isEqualTo(spanTraceId);
+            assertThat(MDC.get(STORIXStatic.Mdc.TRACE_ID)).isEqualTo(spanTraceId);
+        } finally {
+            MDC.remove(STORIXStatic.Mdc.TRACE_ID);
+        }
+    }
+
+    private static Tracer tracerWithTraceId(String traceId) {
+        Tracer tracer = mock(Tracer.class);
+        Span span = mock(Span.class);
+        TraceContext context = mock(TraceContext.class);
+        given(tracer.currentSpan()).willReturn(span);
+        given(span.context()).willReturn(context);
+        given(context.traceId()).willReturn(traceId);
+        return tracer;
     }
 
     @Test
