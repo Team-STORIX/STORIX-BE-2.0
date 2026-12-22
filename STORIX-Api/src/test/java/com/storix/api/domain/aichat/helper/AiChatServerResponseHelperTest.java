@@ -10,6 +10,7 @@ import com.storix.domain.domains.aichat.domain.AiChatMessageRole;
 import com.storix.domain.domains.aichat.domain.AiChatMessageType;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
+import com.storix.domain.domains.favorite.service.FavoriteService;
 import com.storix.domain.domains.library.service.LibraryService;
 import com.storix.domain.domains.works.domain.WorksType;
 import com.storix.infrastructure.external.aichat.client.AiServerClient;
@@ -54,6 +55,8 @@ class AiChatServerResponseHelperTest {
     private AiChatMessageService aiChatMessageService;
     @Mock
     private LibraryService libraryService;
+    @Mock
+    private FavoriteService favoriteService;
 
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private HttpServer server;
@@ -98,7 +101,8 @@ class AiChatServerResponseHelperTest {
                 new AiChatMessageInfo(2L, AiChatMessageRole.CHATBOT, AiChatMessageType.TEXT, "이거요", AiChatAnswerStatus.OK,
                         "[{\"rank\":1,\"workId\":7,\"reason\":\"이유\",\"matchedClues\":[]}]", null)));
         given(libraryService.findLibraryWorksIds(1L)).willReturn(List.of(3L));
-        return new AiChatServerResponseHelper(client, MAPPER, aiChatMessageService, libraryService,
+        given(favoriteService.findRecentFavoriteWorksIds(1L, 20)).willReturn(List.of(9L, 4L));
+        return new AiChatServerResponseHelper(client, MAPPER, aiChatMessageService, libraryService, favoriteService,
                 new AiChatWorksJsonHelper(MAPPER), new AiChatMetricsHelper(meterRegistry, "server"));
     }
 
@@ -156,6 +160,7 @@ class AiChatServerResponseHelperTest {
         assertThat(body.get("policy").get("workTypes").get(0).asText()).isEqualTo("WEBTOON");
         assertThat(body.get("policy").get("excludedWorkIds").get(0).asLong()).isEqualTo(3L);
         assertThat(body.get("policy").get("preferredWorkId").asLong()).isEqualTo(8L);
+        assertThat(body.get("policy").get("favoriteWorkIds")).extracting(JsonNode::asLong).containsExactly(9L, 4L);
         assertThat(body.get("context").get("turns").get(1).get("role").asText()).isEqualTo("assistant");
         assertThat(body.get("context").get("turns").get(1).get("workIds").get(0).asLong()).isEqualTo(7L);
         assertThat(body.get("context").get("shownWorkIds").get(0).asLong()).isEqualTo(7L);

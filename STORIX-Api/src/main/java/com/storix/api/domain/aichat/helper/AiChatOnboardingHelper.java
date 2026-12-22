@@ -41,7 +41,7 @@ public final class AiChatOnboardingHelper {
         }
     }
 
-    // preferredWorksName 이 null 이면 서재 작품 단계를 건너뛴 것
+    // preferredWorksName 이 null 이면 건너뛰기
     public static List<AiChatOnboardingLine> transcript(boolean adultVerified, boolean adultEnabled,
                                                         Collection<WorksType> worksTypes,
                                                         boolean hasLibrary, String preferredWorksName) {
@@ -66,7 +66,6 @@ public final class AiChatOnboardingHelper {
         return lines;
     }
 
-    // 서재가 비어 있으면 서재 작품 단계를 뺀다
     public static List<AiChatOnboardingStep> steps(boolean adultVerified, boolean hasLibrary) {
         List<AiChatOnboardingStep> steps = new ArrayList<>();
         steps.add(AiChatOnboardingStep.message("GREETING",

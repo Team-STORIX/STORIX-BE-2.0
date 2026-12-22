@@ -47,7 +47,7 @@ public class AiChatSetting extends BaseTimeEntity {
     @Column(name = "onboarding_version")
     private Integer onboardingVersion;
 
-    // 온보딩에서 서재에서 고른 작품. 건너뛰면 null. 설정 화면에서는 안 바꾼다
+    // 온보딩에서 고른 서재 작품. 건너뛰면 null
     @Column(name = "preferred_works_id")
     private Long preferredWorksId;
 

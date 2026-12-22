@@ -46,7 +46,7 @@ public class AiChatSettingUseCase {
             AiChatOnboardingHelper.requireCurrentVersion(request.onboardingVersion());
         }
 
-        // 서재 작품은 온보딩에서만 정한다. 설정 화면에서 보낸 값은 무시
+        // 서재 작품은 온보딩에서만 저장. 설정 화면 값은 무시
         List<Long> libraryWorksIds = onboarding ? libraryService.findLibraryWorksIds(userId) : List.of();
         Long preferredWorksId = onboarding ? request.preferredWorksId() : null;
         if (preferredWorksId != null && !libraryWorksIds.contains(preferredWorksId)) {

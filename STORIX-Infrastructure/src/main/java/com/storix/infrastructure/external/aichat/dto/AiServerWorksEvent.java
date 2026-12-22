@@ -7,8 +7,11 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 public record AiServerWorksEvent(
+
         List<AiServerRecommendedWork> recommendedWorks,
+
         List<Long> candidateWorkIds,
+
         String pipelineVersion
 ) {
     // 거르기 전 추천 ID. rank 순
@@ -19,7 +22,7 @@ public record AiServerWorksEvent(
                 .toList();
     }
 
-    // 서재 작품은 거르지 않음. 추천이면 빼고 작품 찾기면 남기는 건 AI 가 정함
+    // 서재 작품 제외는 AI 몫. 작품 찾기면 일부러 남김
     public List<AiServerRecommendedWork> trustedWorks(int max) {
         Set<Long> candidates = candidateWorkIds == null ? Set.of() : new HashSet<>(candidateWorkIds);
         Set<Long> seen = new HashSet<>();
