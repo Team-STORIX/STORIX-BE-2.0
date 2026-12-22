@@ -13,6 +13,7 @@ import com.storix.domain.domains.aichat.dto.AiChatSettingInfo;
 import com.storix.domain.domains.aichat.exception.AiChatPreferredWorksNotInLibraryException;
 import com.storix.domain.domains.aichat.service.AiChatSettingService;
 import com.storix.domain.domains.library.service.LibraryService;
+import com.storix.domain.domains.works.dto.WorksCardInfo;
 import com.storix.domain.domains.works.service.WorksCardService;
 import lombok.RequiredArgsConstructor;
 
@@ -49,11 +50,12 @@ public class AiChatSettingUseCase {
         // 서재 작품은 온보딩에서만 저장. 설정 화면 값은 무시
         List<Long> libraryWorksIds = onboarding ? libraryService.findLibraryWorksIds(userId) : List.of();
         Long preferredWorksId = onboarding ? request.preferredWorksId() : null;
-        if (preferredWorksId != null && !libraryWorksIds.contains(preferredWorksId)) {
+        WorksCardInfo preferredCard = preferredWorksId == null ? null
+                : worksCardService.findCards(List.of(preferredWorksId)).get(preferredWorksId);
+        if (preferredWorksId != null && (!libraryWorksIds.contains(preferredWorksId) || preferredCard == null)) {
             throw AiChatPreferredWorksNotInLibraryException.EXCEPTION;
         }
-        String preferredWorksName = preferredWorksId == null ? null
-                : worksCardService.findCards(List.of(preferredWorksId)).get(preferredWorksId).worksName();
+        String preferredWorksName = preferredCard == null ? null : preferredCard.worksName();
 
         AiChatSettingInfo saved = aiChatSettingService.save(userId, request.adultEnabled(),
                 Set.copyOf(request.worksTypes()), request.onboardingVersion(), preferredWorksId,
