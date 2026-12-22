@@ -58,7 +58,7 @@ class AiChatMockResponseHelperTest {
         lenient().when(worksCardService.findCards(anyCollection())).thenAnswer(invocation -> {
             java.util.Collection<Long> ids = invocation.getArgument(0);
             return ids.stream().collect(Collectors.toMap(id -> id, id ->
-                    new WorksCardInfo(id, "작품" + id, null, WorksType.WEBTOON, Genre.ROFAN, List.of(), id == BAD_BOSS)));
+                    new WorksCardInfo(id, "작품" + id, "작가", null, WorksType.WEBTOON, Genre.ROFAN, List.of(), id == BAD_BOSS)));
         });
         lenient().when(worksCardService.pickRandomIds(anyList(), anyInt(), any(Boolean.class)))
                 .thenAnswer(invocation -> {
