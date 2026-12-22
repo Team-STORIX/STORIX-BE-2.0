@@ -6,7 +6,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// 결과 카드 피드백. 사용자 · 답변 · 작품마다 하나
 @Entity
 @Getter
 @Table(
@@ -30,7 +29,7 @@ public class AiChatFeedback extends BaseTimeEntity {
     @Column(name = "ai_chat_message_id", nullable = false)
     private Long messageId;
 
-    // 답변 works_json 에 실린 작품 ID 그대로. works_json 처럼 작품 병합 때 옮기지 않는다
+    // 답변 기록 그대로라 작품 병합 때 안 옮김
     @Column(name = "recommended_works_id", nullable = false)
     private Long worksId;
 

@@ -26,7 +26,6 @@ public class AiChatFeedbackService {
     private final AiChatFeedbackAdaptor aiChatFeedbackAdaptor;
     private final AiChatReportAdaptor aiChatReportAdaptor;
 
-    // 내 대화의 챗봇 답변
     @Transactional(readOnly = true)
     public AiChatMessageInfo findAnswer(Long userId, Long messageId) {
         return aiChatAdaptor.findByUserId(userId)
@@ -39,7 +38,7 @@ public class AiChatFeedbackService {
         aiChatFeedbackAdaptor.upsert(userId, messageId, worksId, feedback);
     }
 
-    // 누른 적 없어도 성공으로 본다
+    // 누른 적 없어도 성공
     @Transactional
     public void deleteFeedback(Long userId, Long messageId, Long worksId) {
         aiChatFeedbackAdaptor.delete(userId, messageId, worksId);

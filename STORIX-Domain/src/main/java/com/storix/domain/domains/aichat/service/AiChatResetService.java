@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-// 테스터가 온보딩부터 다시 보도록 대화 기록 · 대화방 · 설정 · 결과 피드백을 지운다. 신고는 운영 기록이라 남긴다
+// 테스터가 온보딩부터 다시 보도록 대화 기록 · 대화방 · 설정 · 피드백을 지운다. 신고는 남김
 @Slf4j
 @Service
 @RequiredArgsConstructor

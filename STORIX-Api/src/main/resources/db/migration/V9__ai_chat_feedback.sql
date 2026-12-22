@@ -1,5 +1,5 @@
--- AI 작품 검색 결과 카드 피드백 · 답변 신고. 순위 · pipelineVersion 은 답변 메시지(works_json · pipeline_version)와 조인해서 본다
--- recommended_works_id 는 답변에 실린 작품 ID 그대로라 작품 병합 때 옮기지 않는다
+-- AI 작품 검색 결과 피드백 · 신고. 순위 · pipelineVersion 은 답변 메시지와 조인
+-- recommended_works_id 는 답변 기록 그대로라 작품 병합 때 안 옮김
 CREATE TABLE `ai_chat_feedbacks` (
   `ai_chat_feedback_id` bigint NOT NULL AUTO_INCREMENT,
   `created_at` datetime(6) DEFAULT NULL,
