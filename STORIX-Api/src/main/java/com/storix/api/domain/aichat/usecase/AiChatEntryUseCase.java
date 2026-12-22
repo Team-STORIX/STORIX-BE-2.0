@@ -23,7 +23,7 @@ public class AiChatEntryUseCase {
     public CustomResponse<AiChatEntryResponse> enter(Long userId) {
         AiChatSettingInfo setting = aiChatSettingService.find(userId);
         boolean adultVerified = adultVerificationService.getStatus(userId).state() == AdultVerificationState.VERIFIED;
-        // 서재는 온보딩을 보여 줄 때만 본다
+        // 서재 조회는 온보딩 볼 때만
         boolean hasLibrary = !setting.hasSeenOnboarding(AiChatOnboardingHelper.VERSION)
                 && !libraryService.findLibraryWorksIds(userId).isEmpty();
 

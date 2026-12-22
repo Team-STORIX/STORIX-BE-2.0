@@ -24,7 +24,6 @@ public class FavoriteService {
         return favoriteWorksAdaptor.findAllFavoriteWorksIdsByUserId(userId);
     }
 
-    // AI 작품 검색 질문마다 넘김. 최근에 담은 순
     @Transactional(readOnly = true)
     public List<Long> findRecentFavoriteWorksIds(Long userId, int limit) {
         return favoriteWorksAdaptor.findRecentFavoriteWorksIds(userId, limit);
