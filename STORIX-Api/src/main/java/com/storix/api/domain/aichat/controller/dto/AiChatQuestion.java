@@ -7,14 +7,23 @@ import com.storix.domain.domains.works.domain.WorksType;
 import java.util.Set;
 
 public record AiChatQuestion(
+
         Long userId,
+
         Long chatId,
+
         Long messageId,
+
         String question,
+
         boolean adultDefault,
+
         boolean adultVerified,
+
         Set<WorksType> worksTypes,
+
         Long preferredWorksId,
+
         boolean debug
 ) {
     public static AiChatQuestion of(Long userId, AiChatQuestionInfo saved, String question,
