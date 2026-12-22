@@ -5,6 +5,7 @@ import com.storix.domain.domains.aichat.exception.AiChatAlreadyReportedException
 import com.storix.domain.domains.aichat.repository.AiChatReportRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -26,7 +27,16 @@ class AiChatReportAdaptorTest {
 
         adaptor.saveOnce(report);
 
-        verify(repository).save(report);
+        verify(repository).saveAndFlush(report);
+    }
+
+    @Test
+    @DisplayName("동시에 신고해 유니크 키가 막아도 중복 신고로 거절한다")
+    void rejectConcurrentDuplicate() {
+        AiChatReport report = AiChatReport.of(1L, 100L);
+        given(repository.saveAndFlush(report)).willThrow(new DataIntegrityViolationException("uk_ai_chat_report_user_message"));
+
+        assertThatThrownBy(() -> adaptor.saveOnce(report)).isSameAs(AiChatAlreadyReportedException.EXCEPTION);
     }
 
     @Test
@@ -36,6 +46,6 @@ class AiChatReportAdaptorTest {
 
         assertThatThrownBy(() -> adaptor.saveOnce(AiChatReport.of(1L, 100L)))
                 .isSameAs(AiChatAlreadyReportedException.EXCEPTION);
-        verify(repository, never()).save(any());
+        verify(repository, never()).saveAndFlush(any());
     }
 }
