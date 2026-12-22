@@ -1,9 +1,16 @@
 package com.storix.domain.domains.aichat.domain;
 
-// 선택지 문구는 기획 확인 전 임시
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
 public enum AiChatReportReason {
-    WRONG_INFO,
-    IRRELEVANT,
-    INAPPROPRIATE,
-    ETC
+
+    WRONG_INFO("정보가 틀려요"),
+    IRRELEVANT("질문과 상관없어요"),
+    INAPPROPRIATE("부적절해요"),
+    ETC("기타");
+
+    private final String description;
 }

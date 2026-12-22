@@ -12,18 +12,26 @@ import java.util.List;
 import java.util.Map;
 
 public record AiChatMessageResponse(
+
         Long messageId,
+
         @Schema(description = "USER · CHATBOT")
         AiChatMessageRole role,
+
         @Schema(description = "TEXT · ONBOARDING")
         AiChatMessageType type,
+
         String content,
+
         @Schema(description = "챗봇 답변의 결과 상태. 질문 · 온보딩은 null. 모르는 값은 text 대화로 보여 준다", nullable = true)
         AiChatAnswerStatus status,
+
         @Schema(description = "추천 작품 카드. 지금은 없어진 작품은 빠진다")
         List<AiChatRecommendedWork> works,
+
         @Schema(description = "내가 누른 카드 피드백. 안 누른 카드는 없다")
         List<AiChatMyFeedback> myFeedbacks,
+
         LocalDateTime createdAt
 ) {
     public static AiChatMessageResponse of(AiChatMessageInfo message, List<AiChatRawWork> works,
