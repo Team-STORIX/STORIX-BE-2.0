@@ -1,5 +1,6 @@
 package com.storix.api.domain.library.usecase;
 
+import com.storix.api.domain.readingthread.helper.ReadingThreadStatsReadHelper;
 import com.storix.common.annotation.UseCase;
 import com.storix.domain.domains.library.service.LibraryService;
 import com.storix.domain.domains.library.dto.StandardLibraryWorksInfo;
@@ -17,6 +18,7 @@ public class LibrarySearchUseCase {
 
     private final LibraryService libraryService;
     private final SearchHistoryService searchHistoryService;
+    private final ReadingThreadStatsReadHelper readingThreadStatsReadHelper;
 
     // 서재 내 작품 검색
     public CustomResponse<Slice<StandardLibraryWorksInfo>> searchWorks(Long userId, String keyword, Pageable pageable) {
@@ -27,8 +29,9 @@ public class LibrarySearchUseCase {
             searchHistoryService.addTrendingScore(keyword, null, null);
         }
 
-        // 리뷰한 작품 중 검색어와 관련된 작품 정보 조회
-        Slice<StandardLibraryWorksInfo> result = libraryService.searchReviewedWorksInfo(userId, keyword, pageable);
+        // 서재 작품(리뷰 · 읽는 타래) 중 검색어와 관련된 작품 정보 조회
+        Slice<StandardLibraryWorksInfo> result = readingThreadStatsReadHelper.fillStats(
+                libraryService.searchLibraryWorksInfo(userId, keyword, pageable));
 
         return CustomResponse.onSuccess(SuccessCode.LIBRARY_SEARCH_SUCCESS, result);
     }

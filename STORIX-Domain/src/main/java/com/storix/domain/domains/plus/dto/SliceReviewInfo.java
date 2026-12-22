@@ -2,6 +2,8 @@ package com.storix.domain.domains.plus.dto;
 
 import com.storix.domain.domains.plus.domain.Rating;
 
+import java.time.LocalDateTime;
+
 public record SliceReviewInfo(
         Long userId,
         Long reviewId,
@@ -9,6 +11,7 @@ public record SliceReviewInfo(
         String spoilerScript,
         String content,
         Rating rating,
-        int likeCount
+        int likeCount,
+        LocalDateTime createdAt
 ) {
 }

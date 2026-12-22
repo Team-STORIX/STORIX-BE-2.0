@@ -16,19 +16,20 @@
 | genrescore | 사용자 장르 취향 점수 | 3 | 6 | 19 |
 | hashtag | 해시태그와 추천 | 4 | 4 | 19 |
 | image | 이미지 업로드용 S3 키 관리 | 0 | 3 | 20 |
-| library | 내 서재 | 3 | 5 | 19 |
+| library | 내 서재 | 4 | 5 | 19 |
 | notification | 알림 저장 · 푸시 발송 | 5 | 5 | 19 |
 | onboarding | 온보딩 작품 선택 | 1 | 2 | 19 |
 | plus | 게시글 · 리뷰 · 별점 작성 | 11 | 9 | 19 |
 | preference | 취향 탐색 | 5 | 3 | 19 |
 | profile | 내 · 다른 사람 프로필과 활동 | 11 | 2 | 19 |
 | pushdevice | 푸시 기기 토큰 | 0 | 4 | 21 |
+| readingthread | 읽는 타래 · 회차 메모 | 0 | 2 | 20 |
 | report | 신고 처리와 제재 | 9 | 4 | 19 |
 | review | 작품 상세 리뷰 반응 · 신고 | 7 | 3 | 19 |
 | search | 검색 · 색인 · 검색 기록 · 인기 검색어 | 4 | 4 | 19 |
 | topicroom | 토픽룸 · 참여자 · 랭킹 · 안 읽은 메시지 | 10 | 7 | 19 |
 | user | 회원 · 인증 · 약관 · 차단 · 칭호 | 16 | 12 | 19 |
-| works | 작품 · 별칭 · 적재 · 병합 | 10 | 17 | 19 |
+| works | 작품 · 별칭 · 적재 · 병합 | 11 | 17 | 19 |
 
 ## adultverification
 
@@ -201,7 +202,7 @@ graph LR
 
 내 서재
 
-- 의존: adultverification, plus, works
+- 의존: adultverification, plus, readingthread, works
 - 나를 직접 쓰는 도메인: plus, profile, report, review, user
 - 바꾸면 영향 가는 도메인: adultverification, aichat, chat, event, favorite, feed, genrescore, hashtag, notification, onboarding, plus, preference, profile, report, review, search, topicroom, user, works
 
@@ -311,6 +312,20 @@ graph LR
   user --> pushdevice
 ```
 
+## readingthread
+
+읽는 타래 · 회차 메모
+
+- 의존: 없음
+- 나를 직접 쓰는 도메인: library, works
+- 바꾸면 영향 가는 도메인: adultverification, aichat, chat, event, favorite, feed, genrescore, hashtag, library, notification, onboarding, plus, preference, profile, report, review, search, topicroom, user, works
+
+```mermaid
+graph LR
+  library --> readingthread
+  works --> readingthread
+```
+
 ## report
 
 신고 처리와 제재
@@ -405,7 +420,7 @@ graph LR
 
 작품 · 별칭 · 적재 · 병합
 
-- 의존: adultverification, event, favorite, genrescore, hashtag, onboarding, plus, preference, search, topicroom
+- 의존: adultverification, event, favorite, genrescore, hashtag, onboarding, plus, preference, readingthread, search, topicroom
 - 나를 직접 쓰는 도메인: aichat, chat, event, favorite, feed, genrescore, hashtag, library, onboarding, plus, preference, profile, report, review, search, topicroom, user
 - 바꾸면 영향 가는 도메인: adultverification, aichat, chat, event, favorite, feed, genrescore, hashtag, library, notification, onboarding, plus, preference, profile, report, review, search, topicroom, user
 

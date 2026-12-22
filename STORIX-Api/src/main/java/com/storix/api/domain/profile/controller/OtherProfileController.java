@@ -2,6 +2,7 @@ package com.storix.api.domain.profile.controller;
 
 import com.storix.api.domain.profile.usecase.OtherProfileUseCase;
 import com.storix.common.payload.CustomResponse;
+import com.storix.domain.domains.library.domain.LibraryFilter;
 import com.storix.domain.domains.library.domain.LibrarySortType;
 import com.storix.domain.domains.preference.dto.GenreScoreInfo;
 import com.storix.domain.domains.profile.dto.FavoriteHashtagsResponse;
@@ -91,16 +92,18 @@ public class OtherProfileController {
                 .body(otherProfileUseCase.getHashtags(authUserDetails.getUserId(), userId));
     }
 
-    @Operation(summary = "타 사용자 서재 조회", description = "타 사용자가 리뷰한 작품 정보와 평점을 조회하는 api 입니다. 무한스크롤 형식입니다. 비공개 서재면 isPublic=false 와 빈 목록이 내려갑니다.")
+    @Operation(summary = "타 사용자 서재 조회", description = "타 사용자 서재 작품을 조회하는 api 입니다. 필터 · 정렬 · 응답은 내 서재 조회와 같습니다. 무한스크롤 형식입니다.   \n" +
+            "비공개 서재면 isPublic=false 와 빈 목록이 내려갑니다.")
     @GetMapping("/library")
     public ResponseEntity<CustomResponse<OtherUserLibraryResponse>> getLibrary(
             @AuthenticationPrincipal AuthUserDetails authUserDetails,
             @PathVariable Long userId,
+            @RequestParam(defaultValue = "ALL") LibraryFilter filter,
             @RequestParam(defaultValue = "LATEST") LibrarySortType sort,
             @RequestParam(defaultValue = "0") @Min(0) int page
     ) {
-        Pageable pageable = PageRequest.of(page, 10, sort.getSortValue());
+        Pageable pageable = PageRequest.of(page, 10);
         return ResponseEntity.ok()
-                .body(otherProfileUseCase.getLibrary(authUserDetails.getUserId(), userId, pageable));
+                .body(otherProfileUseCase.getLibrary(authUserDetails.getUserId(), userId, filter, sort, pageable));
     }
 }
