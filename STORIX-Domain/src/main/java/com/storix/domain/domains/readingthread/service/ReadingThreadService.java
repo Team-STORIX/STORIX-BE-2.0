@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
@@ -136,8 +137,9 @@ public class ReadingThreadService {
         return ReadingThreadMemoInfo.from(memo);
     }
 
-    // 마지막 메모를 지우면 타래도 지워 서재에서 빠진다
-    @Transactional
+    // 마지막 메모를 지우면 타래도 지워 서재에서 빠진다.
+    // 동시에 두 메모를 지울 때 잠금 뒤 집계가 상대 삭제를 보도록 READ COMMITTED 로 돈다
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deleteMemo(Long userId, Long memoId) {
         ReadingThreadMemo memo = readingThreadMemoAdaptor.findById(memoId);
         if (!memo.isOwnedBy(userId)) {

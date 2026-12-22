@@ -1,13 +1,12 @@
 package com.storix.domain.domains.readingthread.adaptor;
 
 import com.storix.domain.domains.readingthread.domain.ReadingThreadMemo;
-import com.storix.domain.domains.readingthread.domain.ReadingThreadMemoLike;
 import com.storix.domain.domains.readingthread.dto.ReadingThreadMemoLikeCount;
 import com.storix.domain.domains.readingthread.repository.ReadingThreadMemoLikeRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -25,11 +24,7 @@ public class ReadingThreadMemoLikeAdaptor {
     }
 
     public void like(Long userId, ReadingThreadMemo memo) {
-        try {
-            readingThreadMemoLikeRepository.saveAndFlush(ReadingThreadMemoLike.of(userId, memo));
-        } catch (DataIntegrityViolationException ignored) {
-            // 동시에 두 번 눌러 이미 좋아요가 있으면 그대로 둔다
-        }
+        readingThreadMemoLikeRepository.insertLike(userId, memo.getId(), LocalDateTime.now());
     }
 
     public long countByMemo(Long memoId) {

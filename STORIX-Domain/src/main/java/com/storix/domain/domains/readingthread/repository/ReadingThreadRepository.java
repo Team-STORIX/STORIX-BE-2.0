@@ -24,6 +24,8 @@ public interface ReadingThreadRepository extends JpaRepository<ReadingThread, Lo
 
     long countByWorksId(Long worksId);
 
+    List<ReadingThread> findAllByWorksId(Long worksId);
+
     // 작품 병합: 같은 유저가 두 작품 모두에 타래를 가진 경우의 drop 쪽 타래
     @Query("SELECT d FROM ReadingThread d " +
             "WHERE d.worksId = :fromWorksId " +
@@ -34,6 +36,10 @@ public interface ReadingThreadRepository extends JpaRepository<ReadingThread, Lo
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE ReadingThread t SET t.worksId = :toWorksId WHERE t.worksId = :fromWorksId")
     int moveWorks(@Param("fromWorksId") Long fromWorksId, @Param("toWorksId") Long toWorksId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE ReadingThread t SET t.isPublic = false WHERE t.id = :threadId")
+    void makePrivate(@Param("threadId") Long threadId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM ReadingThread t WHERE t.id = :threadId")

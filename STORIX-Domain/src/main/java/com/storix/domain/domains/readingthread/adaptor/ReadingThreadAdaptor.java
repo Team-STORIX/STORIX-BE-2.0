@@ -47,12 +47,17 @@ public class ReadingThreadAdaptor {
         return readingThreadRepository.countByUserId(userId);
     }
 
+    public List<ReadingThread> findAllByWorksId(Long worksId) {
+        return readingThreadRepository.findAllByWorksId(worksId);
+    }
+
     public long countByWorksId(Long worksId) {
         return readingThreadRepository.countByWorksId(worksId);
     }
 
     // 작품 병합. 같은 유저 타래가 양쪽에 있으면 drop 쪽 메모를 keep 쪽 타래로 옮기고 drop 타래를 지운다.
-    // 같은 회차 메모가 양쪽에 있으면 keep 쪽 메모를 남긴다. 메모가 늘어난 keep 타래를 돌려준다
+    // 같은 회차 메모가 양쪽에 있으면 keep 쪽 메모를 남긴다. 한쪽이라도 비공개였으면 keep 도 비공개로 둔다.
+    // 메모가 늘어난 keep 타래를 돌려준다
     public List<ReadingThread> mergeDuplicatedThreads(Long fromWorksId, Long toWorksId) {
         return readingThreadRepository.findDuplicatedThreads(fromWorksId, toWorksId).stream()
                 .map(drop -> {
@@ -64,6 +69,9 @@ public class ReadingThreadAdaptor {
                         readingThreadMemoRepository.deleteAllByIds(takenMemoIds);
                     }
                     readingThreadMemoRepository.moveThread(drop, keep);
+                    if (!drop.isPublic()) {
+                        readingThreadRepository.makePrivate(keep.getId());
+                    }
                     readingThreadRepository.deleteThread(drop.getId());
                     return keep;
                 })

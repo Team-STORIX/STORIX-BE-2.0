@@ -52,8 +52,11 @@ public class ReadingThreadUseCase {
         // 비공개 타래여도 리뷰와 작품 정보는 보여주고, 메모 수 · 회차는 응답에서 비운다
         ReadingThreadInfo thread = readingThreadService.getThread(ownerId, worksId);
         ReadingThreadStats stats = readingThreadStatsReadHelper.getStats(thread.threadId());
-        Long myThreadId = ownerId.equals(viewerId) ? thread.threadId() : readingThreadService.findThreadId(viewerId, worksId);
-        ReadingThreadStats myStats = myThreadId != null ? readingThreadStatsReadHelper.getStats(myThreadId) : null;
+        ReadingThreadStats myStats = stats;
+        if (!ownerId.equals(viewerId)) {
+            Long myThreadId = readingThreadService.findThreadId(viewerId, worksId);
+            myStats = myThreadId != null ? readingThreadStatsReadHelper.getStats(myThreadId) : null;
+        }
         WorksHeaderInfo works = worksService.getWorksHeader(viewerId, worksId);
         SliceReviewInfo review = reviewService.findMyReview(ownerId, worksId);
 
