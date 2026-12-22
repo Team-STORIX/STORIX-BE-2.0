@@ -1,5 +1,6 @@
 package com.storix.domain.domains.works.domain;
 
+import com.storix.domain.domains.readingthread.domain.ReadingThread;
 import com.storix.domain.domains.favorite.domain.FavoriteWorks;
 import com.storix.domain.domains.genrescore.domain.UserGenreScoreLog;
 import com.storix.domain.domains.plus.domain.ReaderBoard;
@@ -21,7 +22,8 @@ public enum WorksMergeTarget {
     TASTE_EXPLORATION(PreferenceExploration.class),
     REVIEW(Review.class),
     READER_BOARD(ReaderBoard.class),
-    TOPIC_ROOM(TopicRoom.class);
+    TOPIC_ROOM(TopicRoom.class),
+    READING_THREAD(ReadingThread.class);
 
     private final Class<?> entity;
 

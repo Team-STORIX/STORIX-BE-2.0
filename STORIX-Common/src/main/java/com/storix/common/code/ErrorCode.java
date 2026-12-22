@@ -274,7 +274,15 @@ public enum ErrorCode {
     AI_CHAT_INVALID_ONBOARDING_VERSION(HttpStatus.BAD_REQUEST, "AI_CHAT_ERROR_002", "지금 온보딩 버전과 다릅니다. 진입 API 를 다시 불러 받은 onboarding.version 을 보내주세요."),
     AI_CHAT_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_CHAT_ERROR_003", "AI 작품 검색 대화방이 없습니다."),
     AI_CHAT_SETTING_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_CHAT_ERROR_004", "챗봇 설정이 없습니다."),
-    AI_CHAT_USAGE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "AI_CHAT_ERROR_005", "오늘 AI 작품 검색을 다 썼어요. 내일 다시 이용해 주세요.");
+    AI_CHAT_USAGE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "AI_CHAT_ERROR_005", "오늘 AI 작품 검색을 다 썼어요. 내일 다시 이용해 주세요."),
+
+    // Reading thread error
+    READING_THREAD_NOT_FOUND(HttpStatus.NOT_FOUND, "READING_THREAD_ERROR_001", "읽는 타래가 없습니다."),
+    READING_THREAD_FORBIDDEN(HttpStatus.FORBIDDEN, "READING_THREAD_ERROR_002", "내 읽타 메모만 고칠 수 있습니다."),
+    READING_THREAD_MEMO_NOT_FOUND(HttpStatus.NOT_FOUND, "READING_THREAD_ERROR_003", "읽타 메모가 없습니다."),
+    READING_THREAD_DUPLICATED_EPISODE_MEMO(HttpStatus.CONFLICT, "READING_THREAD_ERROR_005", "이미 메모를 남긴 회차입니다."),
+    READING_THREAD_PRIVATE_LIBRARY(HttpStatus.FORBIDDEN, "READING_THREAD_ERROR_006", "서재를 공개하지 않은 사용자의 읽는 타래입니다."),
+    READING_THREAD_PRIVATE(HttpStatus.FORBIDDEN, "READING_THREAD_ERROR_007", "비공개된 읽는 타래입니다.");
 
     private final HttpStatus httpStatus;
     private final String code;

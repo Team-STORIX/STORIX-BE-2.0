@@ -58,7 +58,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
     public void respond(AiChatQuestion question, AiChatAnswerSink sink) {
         List<AiChatMessageInfo> recent = aiChatMessageService.findContext(question.chatId(), question.messageId(),
                 AiServerChatContext.MAX_TURNS);
-        List<Long> libraryWorkIds = libraryService.findReviewedWorksIds(question.userId());
+        List<Long> libraryWorkIds = libraryService.findLibraryWorksIds(question.userId());
         AiServerSearchRequest request = new AiServerSearchRequest(
                 question.chatId(),
                 question.messageId(),

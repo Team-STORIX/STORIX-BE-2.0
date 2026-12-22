@@ -68,6 +68,7 @@ domains:
     dependsOn:
       - adultverification
       - plus
+      - readingthread
       - works
   notification:
     description: 알림 저장 · 푸시 발송
@@ -132,6 +133,9 @@ domains:
       - topicroom
       - user
       - works
+  readingthread:
+    description: 읽는 타래 · 회차 메모
+    dependsOn: []
   review:
     description: 작품 상세 리뷰 반응 · 신고
     dependsOn:
@@ -192,5 +196,6 @@ domains:
       - onboarding
       - plus
       - preference
+      - readingthread
       - search
       - topicroom

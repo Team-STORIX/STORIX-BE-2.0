@@ -1,10 +1,15 @@
 package com.storix.domain.domains.library.service;
 
 import com.storix.domain.domains.adultverification.adaptor.AdultVerificationAdaptor;
-import com.storix.domain.domains.works.adaptor.WorksAdaptor;
+import com.storix.domain.domains.library.adaptor.LibraryAdaptor;
+import com.storix.domain.domains.library.domain.LibraryFilter;
+import com.storix.domain.domains.library.domain.LibrarySortType;
+import com.storix.domain.domains.library.dto.LibraryCounts;
+import com.storix.domain.domains.library.dto.LibraryWorksRow;
 import com.storix.domain.domains.library.dto.StandardLibraryWorksInfo;
 import com.storix.domain.domains.plus.adaptor.ReviewAdaptor;
-import com.storix.domain.domains.plus.dto.ReviewedWorksIdAndRatingInfo;
+import com.storix.domain.domains.readingthread.adaptor.ReadingThreadAdaptor;
+import com.storix.domain.domains.works.adaptor.WorksAdaptor;
 import com.storix.domain.domains.works.domain.AdultContentPolicy;
 import com.storix.domain.domains.works.dto.LibraryWorksInfo;
 import lombok.RequiredArgsConstructor;
@@ -26,110 +31,77 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LibraryService {
 
+    private final LibraryAdaptor libraryAdaptor;
     private final WorksAdaptor worksAdaptor;
     private final ReviewAdaptor reviewAdaptor;
+    private final ReadingThreadAdaptor readingThreadAdaptor;
     private final AdultVerificationAdaptor adultVerificationAdaptor;
 
-    // AI 작품 검색 추천 제외용. 서재 = 지우지 않은 리뷰의 작품
+    // AI 작품 검색 추천 제외용. 서재 = 지우지 않은 리뷰 또는 읽는 타래가 있는 작품
     @Transactional(readOnly = true)
-    public List<Long> findReviewedWorksIds(Long userId) {
-        return reviewAdaptor.findAllWorksIdsByUserId(userId).stream()
-                .map(ReviewedWorksIdAndRatingInfo::worksId)
+    public List<Long> findLibraryWorksIds(Long userId) {
+        return libraryAdaptor.findAll(userId).stream()
+                .map(LibraryWorksRow::worksId)
                 .toList();
     }
 
-    // 총 리뷰 개수 정보 조회
     @Transactional(readOnly = true)
-    public int getTotalReviewCount(Long userId) {
-        return (int) reviewAdaptor.countActiveReviewsByUserId(userId);
+    public LibraryCounts getCounts(Long userId) {
+        return new LibraryCounts(
+                libraryAdaptor.countAll(userId),
+                (int) reviewAdaptor.countActiveReviewsByUserId(userId),
+                (int) readingThreadAdaptor.countByUserId(userId)
+        );
     }
 
-    // 서재 내 리뷰한 작품 정보 조회
+    // 메모 수 · 최근 회차는 비워서 돌려준다. UseCase 가 캐시로 채운다
     @Transactional(readOnly = true)
-    public Slice<StandardLibraryWorksInfo> getReviewedWorksInfo(Long userId, Pageable pageable) {
-        return getReviewedWorksInfo(userId, userId, pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public Slice<StandardLibraryWorksInfo> getReviewedWorksInfo(Long userId, Long viewerId, Pageable pageable) {
-
-        // 리뷰 정보 조회
-        Slice<ReviewedWorksIdAndRatingInfo> reviewInfo = reviewAdaptor.getWorksListByUserId(userId, pageable);
-
-        // 작품 정보 조회
-        List<Long> worksIds = reviewInfo.stream()
-                .map(ReviewedWorksIdAndRatingInfo::worksId)
-                .toList();
-
-        if (worksIds.isEmpty()) {
-            return new SliceImpl<>(List.of(), pageable, reviewInfo.hasNext());
+    public Slice<StandardLibraryWorksInfo> getLibraryWorksInfo(Long userId, Long viewerId,
+                                                               LibraryFilter filter, LibrarySortType sort, Pageable pageable) {
+        Slice<LibraryWorksRow> rows = libraryAdaptor.findPage(userId, filter, sort, pageable);
+        if (rows.isEmpty()) {
+            return new SliceImpl<>(List.of(), pageable, rows.hasNext());
         }
 
+        List<Long> worksIds = rows.stream().map(LibraryWorksRow::worksId).toList();
         List<LibraryWorksInfo> worksList = worksAdaptor.getLibraryWorksInfo(worksIds);
-
-        // 리뷰 정보 순서대로 세팅
         Map<Long, LibraryWorksInfo> worksMap = worksList.stream()
-                .collect(Collectors.toMap(
-                        LibraryWorksInfo::worksId,
-                        Function.identity()));
-
+                .collect(Collectors.toMap(LibraryWorksInfo::worksId, Function.identity()));
         boolean excludeAdult = excludeAdultFor(viewerId, worksList);
 
-        List<StandardLibraryWorksInfo> content = reviewInfo.stream()
-                .map(r -> {
-                    LibraryWorksInfo works = worksMap.get(r.worksId());
+        List<StandardLibraryWorksInfo> content = rows.stream()
+                .map(row -> {
+                    LibraryWorksInfo works = worksMap.get(row.worksId());
                     if (works == null) {
                         log.atError()
-                                .addKeyValue("worksId", r.worksId())
-                                .log(">>> [Library] 리뷰작품 works 정보 없음");
+                                .addKeyValue("worksId", row.worksId())
+                                .log(">>> [Library] 서재 작품 works 정보 없음");
                         return null;
                     }
-
-                    return StandardLibraryWorksInfo.of(works, r.reviewId(), r.rating(), excludeAdult);
+                    return StandardLibraryWorksInfo.of(works, row, excludeAdult, userId.equals(viewerId));
                 })
                 .filter(Objects::nonNull)
                 .toList();
 
-        return new SliceImpl<>(content, pageable, reviewInfo.hasNext());
+        return new SliceImpl<>(content, pageable, rows.hasNext());
     }
 
-    // 서재 내 리뷰한 작품 정보 검색
+    // 서재 내 작품 검색. 메모 수 · 최근 회차는 UseCase 가 채운다
     @Transactional(readOnly = true)
-    public Slice<StandardLibraryWorksInfo> searchReviewedWorksInfo(Long userId, String keyword, Pageable pageable) {
-
-        // 모든 리뷰의 worksId, rating 리스트 조회
-        List<ReviewedWorksIdAndRatingInfo> reviewInfo = reviewAdaptor.findAllWorksIdsByUserId(userId);
-
-        // 리뷰한 작품 정보 검색
-        List<Long> allWorksIds = reviewInfo.stream()
-                .map(ReviewedWorksIdAndRatingInfo::worksId)
-                .toList();
-
-        if (allWorksIds.isEmpty()) {
+    public Slice<StandardLibraryWorksInfo> searchLibraryWorksInfo(Long userId, String keyword, Pageable pageable) {
+        List<LibraryWorksRow> rows = libraryAdaptor.findAll(userId);
+        if (rows.isEmpty()) {
             return new SliceImpl<>(List.of(), pageable, false);
         }
 
+        List<Long> allWorksIds = rows.stream().map(LibraryWorksRow::worksId).toList();
         Slice<LibraryWorksInfo> worksSlice = worksAdaptor.searchLibraryWorksInfoByIds(allWorksIds, keyword, pageable);
-
-        // 리뷰 정보 반영한 작품 검색 결과 세팅
-        Map<Long, ReviewedWorksIdAndRatingInfo> reviewMap = reviewInfo.stream()
-                .collect(Collectors.toMap(ReviewedWorksIdAndRatingInfo::worksId, Function.identity()));
-
+        Map<Long, LibraryWorksRow> rowMap = rows.stream()
+                .collect(Collectors.toMap(LibraryWorksRow::worksId, Function.identity()));
         boolean excludeAdult = excludeAdultFor(userId, worksSlice.getContent());
 
         List<StandardLibraryWorksInfo> content = worksSlice.getContent().stream()
-                .map(w -> {
-                    ReviewedWorksIdAndRatingInfo r = reviewMap.get(w.worksId());
-                    if (r == null) {
-                        log.atError()
-                                .addKeyValue("worksId", w.worksId())
-                                .log(">>> [Library] 검색 작품의 리뷰 정보 없음");
-                        return null;
-                    }
-
-                    return StandardLibraryWorksInfo.of(w, r.reviewId(), r.rating(), excludeAdult);
-                })
-                .filter(Objects::nonNull)
+                .map(works -> StandardLibraryWorksInfo.of(works, rowMap.get(works.worksId()), excludeAdult, true))
                 .toList();
 
         return new SliceImpl<>(content, pageable, worksSlice.hasNext());

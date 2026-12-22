@@ -1,5 +1,8 @@
 package com.storix.domain.domains.works.service;
 
+import com.storix.domain.domains.readingthread.adaptor.ReadingThreadAdaptor;
+import com.storix.domain.domains.readingthread.domain.ReadingThread;
+import com.storix.domain.domains.readingthread.publisher.ReadingThreadStatsPublisher;
 import com.storix.common.exception.STORIXDynamicException;
 import com.storix.domain.domains.favorite.adaptor.FavoriteWorksAdaptor;
 import com.storix.domain.domains.genrescore.adaptor.GenreScoreAdaptor;
@@ -22,6 +25,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
@@ -44,6 +48,8 @@ class WorksMergeServiceTest {
     @Mock private GenreScoreAdaptor genreScoreAdaptor;
     @Mock private ExplorationAdaptor explorationAdaptor;
     @Mock private ReviewAdaptor reviewAdaptor;
+    @Mock private ReadingThreadAdaptor readingThreadAdaptor;
+    @Mock private ReadingThreadStatsPublisher readingThreadStatsPublisher;
     @Mock private BoardAdaptor boardAdaptor;
     @Mock private TopicRoomAdaptor topicRoomAdaptor;
     @InjectMocks private WorksMergeService worksMergeService;
@@ -107,8 +113,18 @@ class WorksMergeServiceTest {
         given(reviewAdaptor.moveWorks(DROP, KEEP)).willReturn(1);
         given(reviewAdaptor.findActiveRatingsByWorksId(KEEP)).willReturn(List.of(Rating.FIVE, Rating.FOUR));
 
+        ReadingThread keepThread = ReadingThread.of(20L, KEEP, true);
+        ReadingThread dropThread = ReadingThread.of(21L, DROP, true);
+        ReflectionTestUtils.setField(keepThread, "id", 100L);
+        ReflectionTestUtils.setField(dropThread, "id", 101L);
+        given(readingThreadAdaptor.findAllByWorksId(KEEP)).willReturn(List.of(keepThread));
+        given(readingThreadAdaptor.findAllByWorksId(DROP)).willReturn(List.of(dropThread));
+
         WorksMergeResult result = worksMergeService.merge(KEEP, List.of(DROP));
 
+        // 리뷰와 타래가 서로 다른 작품에 있던 사용자의 서재 개수 캐시를 지운다
+        verify(readingThreadStatsPublisher).publishChanged(100L, 20L);
+        verify(readingThreadStatsPublisher).publishChanged(101L, 21L);
         assertThat(keep.getDescription()).isEqualTo("keep 소개");
         assertThat(keep.getThumbnailUrl()).isEqualTo("https://drop.png");
         assertThat(keep.getPlatforms()).extracting("platform").containsExactly(Platform.NAVER_SERIES);

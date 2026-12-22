@@ -50,15 +50,6 @@ public class ReviewAdaptor {
         }
     }
 
-    // 서재탭
-    public Slice<ReviewedWorksIdAndRatingInfo> getWorksListByUserId(Long userId, Pageable pageable) {
-        return reviewRepository.findWorksIdsByUserId(userId, pageable);
-    }
-
-    public List<ReviewedWorksIdAndRatingInfo> findAllWorksIdsByUserId(Long userId) {
-        return reviewRepository.findAllWorksIdsByUserId(userId);
-    }
-
     public List<Long> findAllReviewedWorksIdsByUserId(Long userId) {
         return reviewRepository.findAllReviewedWorksIdsByUserId(userId);
     }

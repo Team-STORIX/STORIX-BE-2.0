@@ -4,6 +4,7 @@ import com.storix.domain.domains.favorite.adaptor.FavoriteWorksAdaptor;
 import com.storix.domain.domains.genrescore.adaptor.GenreScoreAdaptor;
 import com.storix.domain.domains.plus.adaptor.BoardAdaptor;
 import com.storix.domain.domains.plus.adaptor.ReviewAdaptor;
+import com.storix.domain.domains.readingthread.adaptor.ReadingThreadAdaptor;
 import com.storix.domain.domains.preference.adaptor.ExplorationAdaptor;
 import com.storix.domain.domains.topicroom.adaptor.TopicRoomAdaptor;
 import com.storix.domain.domains.works.adaptor.WorksAdaptor;
@@ -23,6 +24,7 @@ import java.util.Optional;
 import static com.storix.domain.domains.works.domain.WorksMergeTarget.FAVORITE_WORKS;
 import static com.storix.domain.domains.works.domain.WorksMergeTarget.GENRE_SCORE_LOG;
 import static com.storix.domain.domains.works.domain.WorksMergeTarget.READER_BOARD;
+import static com.storix.domain.domains.works.domain.WorksMergeTarget.READING_THREAD;
 import static com.storix.domain.domains.works.domain.WorksMergeTarget.REVIEW;
 import static com.storix.domain.domains.works.domain.WorksMergeTarget.TASTE_EXPLORATION;
 import static com.storix.domain.domains.works.domain.WorksMergeTarget.TOPIC_ROOM;
@@ -40,6 +42,7 @@ public class WorksDeleteService {
     private final GenreScoreAdaptor genreScoreAdaptor;
     private final ExplorationAdaptor explorationAdaptor;
     private final ReviewAdaptor reviewAdaptor;
+    private final ReadingThreadAdaptor readingThreadAdaptor;
     private final BoardAdaptor boardAdaptor;
     private final TopicRoomAdaptor topicRoomAdaptor;
 
@@ -64,6 +67,7 @@ public class WorksDeleteService {
 
             Map<String, Long> userContents = new LinkedHashMap<>();
             userContents.put(REVIEW.tableName(), reviewAdaptor.countAllByWorksId(worksId));
+            userContents.put(READING_THREAD.tableName(), readingThreadAdaptor.countByWorksId(worksId));
             userContents.put(READER_BOARD.tableName(), boardAdaptor.countReaderBoardsByWorksId(worksId));
             userContents.put(TOPIC_ROOM.tableName(), topicRoomAdaptor.countByWorksId(worksId));
             userContents.put(FAVORITE_WORKS.tableName(), favoriteWorksAdaptor.countByWorksId(worksId));
