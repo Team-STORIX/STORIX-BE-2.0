@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.Map;
 
 public record AiChatMessagesResponse(
+
         @Schema(description = "오래된 순. 화면 위에서 아래로 그대로 그리면 된다")
         List<AiChatMessageResponse> messages,
+
         @Schema(description = "더 이전 대화가 있는지. true 면 messages 맨 앞 messageId 를 before 로 다시 부른다")
         boolean hasNext
 ) {
