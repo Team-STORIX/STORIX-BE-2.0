@@ -1,6 +1,7 @@
 package com.storix.domain.domains.aichat.service;
 
 import com.storix.domain.domains.aichat.adaptor.AiChatAdaptor;
+import com.storix.domain.domains.aichat.adaptor.AiChatFeedbackAdaptor;
 import com.storix.domain.domains.aichat.adaptor.AiChatMessageAdaptor;
 import com.storix.domain.domains.aichat.adaptor.AiChatSettingAdaptor;
 import com.storix.domain.domains.aichat.domain.AiChat;
@@ -29,11 +30,13 @@ class AiChatResetServiceTest {
     private AiChatMessageAdaptor aiChatMessageAdaptor;
     @Mock
     private AiChatSettingAdaptor aiChatSettingAdaptor;
+    @Mock
+    private AiChatFeedbackAdaptor aiChatFeedbackAdaptor;
     @InjectMocks
     private AiChatResetService aiChatResetService;
 
     @Test
-    @DisplayName("대화방이 있으면 메시지 · 대화방 · 설정을 모두 지운다")
+    @DisplayName("대화방이 있으면 메시지 · 대화방 · 설정 · 결과 피드백을 모두 지운다")
     void resetAll() {
         AiChat chat = AiChat.of(1L);
         ReflectionTestUtils.setField(chat, "id", 10L);
@@ -44,6 +47,7 @@ class AiChatResetServiceTest {
         verify(aiChatMessageAdaptor).deleteAllByChatId(10L);
         verify(aiChatAdaptor).deleteById(10L);
         verify(aiChatSettingAdaptor).deleteByUserId(1L);
+        verify(aiChatFeedbackAdaptor).deleteByUserId(1L);
     }
 
     @Test

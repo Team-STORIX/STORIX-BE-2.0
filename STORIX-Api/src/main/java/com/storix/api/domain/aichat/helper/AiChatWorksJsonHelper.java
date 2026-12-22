@@ -7,6 +7,7 @@ import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
 import com.storix.common.code.ErrorCode;
 import com.storix.common.exception.STORIXDynamicException;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
+import com.storix.domain.domains.aichat.exception.AiChatWorksNotInAnswerException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -62,6 +63,15 @@ public class AiChatWorksJsonHelper {
         readAll(messages).forEach((messageId, works) ->
                 result.put(messageId, works.stream().map(AiChatRawWork::workId).toList()));
         return result;
+    }
+
+    // 피드백 · 신고는 그 답변에 실린 작품만
+    public void requireWork(AiChatMessageInfo answer, Long workId) {
+        boolean inAnswer = read(answer.messageId(), answer.worksJson()).stream()
+                .anyMatch(work -> work.workId().equals(workId));
+        if (!inAnswer) {
+            throw AiChatWorksNotInAnswerException.EXCEPTION;
+        }
     }
 
     public static Set<Long> workIds(Collection<List<AiChatRawWork>> works) {

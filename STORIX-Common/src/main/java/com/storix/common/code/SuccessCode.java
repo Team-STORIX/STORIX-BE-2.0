@@ -170,6 +170,9 @@ public enum SuccessCode {
     AI_CHAT_SETTING_LOAD_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_003", "챗봇 설정을 조회했습니다."),
     AI_CHAT_SETTING_SAVE_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_004", "챗봇 설정을 저장했습니다."),
     AI_CHAT_MESSAGES_LOAD_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_005", "지난 대화를 조회했습니다."),
+    AI_CHAT_FEEDBACK_SAVE_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_006", "결과 피드백을 저장했습니다."),
+    AI_CHAT_FEEDBACK_DELETE_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_007", "결과 피드백을 취소했습니다."),
+    AI_CHAT_REPORT_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_008", "답변을 신고했습니다."),
 
     // Reading thread
     READING_THREAD_LOAD_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_001", "읽는 타래를 조회했습니다."),

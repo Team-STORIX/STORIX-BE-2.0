@@ -14,10 +14,12 @@ public record AiChatMessagesResponse(
         boolean hasNext
 ) {
     public static AiChatMessagesResponse of(AiChatMessagePage page, Map<Long, List<AiChatRawWork>> worksByMessage,
-                                            Map<Long, WorksCardInfo> cards, boolean adultVerified) {
+                                            Map<Long, WorksCardInfo> cards, boolean adultVerified,
+                                            Map<Long, List<AiChatMyFeedback>> feedbacksByMessage) {
         List<AiChatMessageResponse> messages = page.messages().stream()
                 .map(message -> AiChatMessageResponse.of(message,
-                        worksByMessage.getOrDefault(message.messageId(), List.of()), cards, adultVerified))
+                        worksByMessage.getOrDefault(message.messageId(), List.of()), cards, adultVerified,
+                        feedbacksByMessage.getOrDefault(message.messageId(), List.of())))
                 .toList();
         return new AiChatMessagesResponse(messages, page.hasNext());
     }

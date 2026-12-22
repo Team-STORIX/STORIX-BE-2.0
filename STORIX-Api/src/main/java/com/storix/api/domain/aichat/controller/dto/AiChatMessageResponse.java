@@ -22,15 +22,18 @@ public record AiChatMessageResponse(
         AiChatAnswerStatus status,
         @Schema(description = "추천 작품 카드. 지금은 없어진 작품은 빠진다")
         List<AiChatRecommendedWork> works,
+        @Schema(description = "내가 누른 카드 피드백. 안 누른 카드는 없다")
+        List<AiChatMyFeedback> myFeedbacks,
         LocalDateTime createdAt
 ) {
     public static AiChatMessageResponse of(AiChatMessageInfo message, List<AiChatRawWork> works,
-                                           Map<Long, WorksCardInfo> cards, boolean adultVerified) {
+                                           Map<Long, WorksCardInfo> cards, boolean adultVerified,
+                                           List<AiChatMyFeedback> myFeedbacks) {
         List<AiChatRecommendedWork> recommended = works.stream()
                 .filter(work -> cards.containsKey(work.workId()))
                 .map(work -> AiChatRecommendedWork.of(work, cards.get(work.workId()), adultVerified))
                 .toList();
         return new AiChatMessageResponse(message.messageId(), message.role(), message.type(), message.content(),
-                message.status(), recommended, message.createdAt());
+                message.status(), recommended, myFeedbacks, message.createdAt());
     }
 }
