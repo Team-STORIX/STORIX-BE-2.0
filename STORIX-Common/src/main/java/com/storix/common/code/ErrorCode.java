@@ -275,6 +275,7 @@ public enum ErrorCode {
     AI_CHAT_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_CHAT_ERROR_003", "AI 작품 검색 대화방이 없습니다."),
     AI_CHAT_SETTING_NOT_FOUND(HttpStatus.NOT_FOUND, "AI_CHAT_ERROR_004", "챗봇 설정이 없습니다."),
     AI_CHAT_USAGE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "AI_CHAT_ERROR_005", "오늘 AI 작품 검색을 다 썼어요. 내일 다시 이용해 주세요."),
+    AI_CHAT_PREFERRED_WORKS_NOT_IN_LIBRARY(HttpStatus.BAD_REQUEST, "AI_CHAT_ERROR_006", "서재에 없는 작품입니다. 내 서재에 있는 작품에서 골라주세요."),
 
     // Reading thread error
     READING_THREAD_NOT_FOUND(HttpStatus.NOT_FOUND, "READING_THREAD_ERROR_001", "읽는 타래가 없습니다."),

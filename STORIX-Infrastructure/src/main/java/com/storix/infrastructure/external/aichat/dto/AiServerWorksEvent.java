@@ -1,6 +1,5 @@
 package com.storix.infrastructure.external.aichat.dto;
 
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -8,8 +7,11 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 public record AiServerWorksEvent(
+
         List<AiServerRecommendedWork> recommendedWorks,
+
         List<Long> candidateWorkIds,
+
         String pipelineVersion
 ) {
     // 거르기 전 추천 ID. rank 순
@@ -20,16 +22,15 @@ public record AiServerWorksEvent(
                 .toList();
     }
 
-    public List<AiServerRecommendedWork> trustedWorks(Collection<Long> excludedWorkIds, int max) {
+    // 서재 작품 제외는 AI 몫. 작품 찾기면 일부러 남김
+    public List<AiServerRecommendedWork> trustedWorks(int max) {
         Set<Long> candidates = candidateWorkIds == null ? Set.of() : new HashSet<>(candidateWorkIds);
-        Set<Long> excluded = new HashSet<>(excludedWorkIds);
         Set<Long> seen = new HashSet<>();
         List<AiServerRecommendedWork> trusted = (recommendedWorks == null ? List.<AiServerRecommendedWork>of() : recommendedWorks)
                 .stream()
                 .sorted(Comparator.comparingInt(AiServerRecommendedWork::rank))
                 .filter(work -> work.workId() != null
                         && candidates.contains(work.workId())
-                        && !excluded.contains(work.workId())
                         && seen.add(work.workId()))
                 .limit(max)
                 .toList();

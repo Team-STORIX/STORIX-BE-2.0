@@ -10,6 +10,7 @@ import com.storix.domain.domains.aichat.domain.AiChatMessageRole;
 import com.storix.domain.domains.aichat.domain.AiChatMessageType;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
+import com.storix.domain.domains.favorite.service.FavoriteService;
 import com.storix.domain.domains.library.service.LibraryService;
 import com.storix.domain.domains.works.domain.WorksType;
 import com.storix.infrastructure.external.aichat.client.AiServerClient;
@@ -54,6 +55,8 @@ class AiChatServerResponseHelperTest {
     private AiChatMessageService aiChatMessageService;
     @Mock
     private LibraryService libraryService;
+    @Mock
+    private FavoriteService favoriteService;
 
     private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private HttpServer server;
@@ -98,12 +101,13 @@ class AiChatServerResponseHelperTest {
                 new AiChatMessageInfo(2L, AiChatMessageRole.CHATBOT, AiChatMessageType.TEXT, "이거요", AiChatAnswerStatus.OK,
                         "[{\"rank\":1,\"workId\":7,\"reason\":\"이유\",\"matchedClues\":[]}]", null)));
         given(libraryService.findLibraryWorksIds(1L)).willReturn(List.of(3L));
-        return new AiChatServerResponseHelper(client, MAPPER, aiChatMessageService, libraryService,
+        given(favoriteService.findRecentFavoriteWorksIds(1L, 20)).willReturn(List.of(9L, 4L));
+        return new AiChatServerResponseHelper(client, MAPPER, aiChatMessageService, libraryService, favoriteService,
                 new AiChatWorksJsonHelper(MAPPER), new AiChatMetricsHelper(meterRegistry, "server"));
     }
 
     private static AiChatQuestion question() {
-        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), false);
+        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), 8L, false);
     }
 
     @Test
@@ -140,7 +144,7 @@ class AiChatServerResponseHelperTest {
                 "progress:SEARCHING:작품 찾는 중…",
                 "token:이건 ",
                 "token:어때요",
-                "works:v1:[1=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
+                "works:v1:[1=3, 2=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
                 "done:OK:elapsedMs=1200:usage=[AiChatUsage[model=claude-sonnet-5-5, inputTokens=10, outputTokens=5, cacheReadTokens=0, cacheWriteTokens=7]]");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "input").counter().count()).isEqualTo(10);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "output").counter().count()).isEqualTo(5);
@@ -155,6 +159,8 @@ class AiChatServerResponseHelperTest {
         assertThat(body.get("policy").get("adultVerified").asBoolean()).isFalse();
         assertThat(body.get("policy").get("workTypes").get(0).asText()).isEqualTo("WEBTOON");
         assertThat(body.get("policy").get("excludedWorkIds").get(0).asLong()).isEqualTo(3L);
+        assertThat(body.get("policy").get("preferredWorkId").asLong()).isEqualTo(8L);
+        assertThat(body.get("policy").get("favoriteWorkIds")).extracting(JsonNode::asLong).containsExactly(9L, 4L);
         assertThat(body.get("context").get("turns").get(1).get("role").asText()).isEqualTo("assistant");
         assertThat(body.get("context").get("turns").get(1).get("workIds").get(0).asLong()).isEqualTo(7L);
         assertThat(body.get("context").get("shownWorkIds").get(0).asLong()).isEqualTo(7L);

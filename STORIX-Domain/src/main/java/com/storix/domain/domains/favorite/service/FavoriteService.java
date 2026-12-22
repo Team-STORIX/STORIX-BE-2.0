@@ -25,6 +25,11 @@ public class FavoriteService {
     }
 
     @Transactional(readOnly = true)
+    public List<Long> findRecentFavoriteWorksIds(Long userId, int limit) {
+        return favoriteWorksAdaptor.findRecentFavoriteWorksIds(userId, limit);
+    }
+
+    @Transactional(readOnly = true)
     public boolean isFavoriteWorks(Long userId, Long worksId) {
         return favoriteWorksAdaptor.isFavoriteWorksAlreadySelected(userId, worksId);
     }
