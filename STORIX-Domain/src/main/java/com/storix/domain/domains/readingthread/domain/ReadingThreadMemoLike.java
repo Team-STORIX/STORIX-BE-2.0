@@ -34,12 +34,5 @@ public class ReadingThreadMemoLike extends BaseTimeEntity {
             foreignKey = @ForeignKey(name = "fk_reading_thread_memo_like_memo"))
     private ReadingThreadMemo memo;
 
-    private ReadingThreadMemoLike(Long userId, ReadingThreadMemo memo) {
-        this.userId = userId;
-        this.memo = memo;
-    }
-
-    public static ReadingThreadMemoLike of(Long userId, ReadingThreadMemo memo) {
-        return new ReadingThreadMemoLike(userId, memo);
-    }
+    // 저장은 ReadingThreadMemoLikeRepository.insertLike 네이티브 쿼리로 한다
 }

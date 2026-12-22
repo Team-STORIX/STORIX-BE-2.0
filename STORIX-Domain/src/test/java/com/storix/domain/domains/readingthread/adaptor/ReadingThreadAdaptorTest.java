@@ -56,6 +56,21 @@ class ReadingThreadAdaptorTest {
         verify(readingThreadMemoRepository).moveThread(drop, keep);
         verify(readingThreadRepository).deleteThread(20L);
         verify(readingThreadMemoRepository, never()).deleteAllByIds(any());
+        verify(readingThreadRepository, never()).makePrivate(any());
+    }
+
+    @Test
+    @DisplayName("drop 타래가 비공개였으면 메모를 옮긴 keep 타래도 비공개로 둔다")
+    void mergeKeepsPrivateThreadPrivate() {
+        ReadingThread drop = thread(20L, 7L, 2L);
+        drop.changeVisibility(false);
+        ReadingThread keep = thread(10L, 7L, 1L);
+        given(readingThreadRepository.findDuplicatedThreads(2L, 1L)).willReturn(List.of(drop));
+        given(readingThreadRepository.findByUserIdAndWorksId(7L, 1L)).willReturn(Optional.of(keep));
+
+        readingThreadAdaptor.mergeDuplicatedThreads(2L, 1L);
+
+        verify(readingThreadRepository).makePrivate(10L);
     }
 
     @Test
