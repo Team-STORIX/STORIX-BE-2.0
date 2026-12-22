@@ -13,7 +13,7 @@ public class AiChatReportAdaptor {
     private final AiChatReportRepository aiChatReportRepository;
 
     public AiChatReport saveOnce(AiChatReport report) {
-        if (aiChatReportRepository.existsReport(report.getUserId(), report.getMessageId(), report.getWorksId())) {
+        if (aiChatReportRepository.existsByUserIdAndMessageId(report.getUserId(), report.getMessageId())) {
             throw AiChatAlreadyReportedException.EXCEPTION;
         }
         return aiChatReportRepository.save(report);

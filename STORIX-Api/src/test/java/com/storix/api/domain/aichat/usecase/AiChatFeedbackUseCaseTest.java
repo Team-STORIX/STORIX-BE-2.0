@@ -2,13 +2,11 @@ package com.storix.api.domain.aichat.usecase;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.storix.api.domain.aichat.controller.dto.AiChatFeedbackRequest;
-import com.storix.api.domain.aichat.controller.dto.AiChatReportRequest;
 import com.storix.api.domain.aichat.helper.AiChatWorksJsonHelper;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.aichat.domain.AiChatFeedbackValue;
 import com.storix.domain.domains.aichat.domain.AiChatMessageRole;
 import com.storix.domain.domains.aichat.domain.AiChatMessageType;
-import com.storix.domain.domains.aichat.domain.AiChatReportReason;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.exception.AiChatWorksNotInAnswerException;
 import com.storix.domain.domains.aichat.service.AiChatFeedbackService;
@@ -56,18 +54,11 @@ class AiChatFeedbackUseCaseTest {
     }
 
     @Test
-    @DisplayName("작품 없이 신고하면 답변 전체 신고로 저장한다")
-    void reportWholeAnswer() {
-        useCase.report(1L, 100L, new AiChatReportRequest(null, AiChatReportReason.INAPPROPRIATE, "이상해요"));
+    @DisplayName("내 대화의 답변이면 신고를 저장한다")
+    void reportAnswer() {
+        useCase.report(1L, 100L);
 
-        verify(service).report(1L, 100L, null, AiChatReportReason.INAPPROPRIATE, "이상해요");
-    }
-
-    @Test
-    @DisplayName("답변에 없는 작품 카드는 신고를 거절한다")
-    void rejectReportOfOtherWork() {
-        assertThatThrownBy(() -> useCase.report(1L, 100L, new AiChatReportRequest(9L, AiChatReportReason.ETC, null)))
-                .isSameAs(AiChatWorksNotInAnswerException.EXCEPTION);
-        verify(service, never()).report(any(), any(), any(), any(), any());
+        verify(service).findAnswer(1L, 100L);
+        verify(service).report(1L, 100L);
     }
 }

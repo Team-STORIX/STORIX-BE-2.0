@@ -1,7 +1,6 @@
 package com.storix.domain.domains.aichat.adaptor;
 
 import com.storix.domain.domains.aichat.domain.AiChatReport;
-import com.storix.domain.domains.aichat.domain.AiChatReportReason;
 import com.storix.domain.domains.aichat.exception.AiChatAlreadyReportedException;
 import com.storix.domain.domains.aichat.repository.AiChatReportRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +22,7 @@ class AiChatReportAdaptorTest {
     @Test
     @DisplayName("처음 신고하면 저장한다")
     void saveFirstReport() {
-        AiChatReport report = AiChatReport.of(1L, 100L, 5L, AiChatReportReason.WRONG_INFO, null);
+        AiChatReport report = AiChatReport.of(1L, 100L);
 
         adaptor.saveOnce(report);
 
@@ -31,11 +30,11 @@ class AiChatReportAdaptorTest {
     }
 
     @Test
-    @DisplayName("같은 답변 · 작품을 다시 신고하면 거절한다")
+    @DisplayName("같은 답변을 다시 신고하면 거절한다")
     void rejectDuplicate() {
-        given(repository.existsReport(1L, 100L, null)).willReturn(true);
+        given(repository.existsByUserIdAndMessageId(1L, 100L)).willReturn(true);
 
-        assertThatThrownBy(() -> adaptor.saveOnce(AiChatReport.of(1L, 100L, null, AiChatReportReason.ETC, "이상해요")))
+        assertThatThrownBy(() -> adaptor.saveOnce(AiChatReport.of(1L, 100L)))
                 .isSameAs(AiChatAlreadyReportedException.EXCEPTION);
         verify(repository, never()).save(any());
     }

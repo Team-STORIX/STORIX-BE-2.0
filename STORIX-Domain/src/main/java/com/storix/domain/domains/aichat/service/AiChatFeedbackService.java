@@ -6,7 +6,6 @@ import com.storix.domain.domains.aichat.adaptor.AiChatMessageAdaptor;
 import com.storix.domain.domains.aichat.adaptor.AiChatReportAdaptor;
 import com.storix.domain.domains.aichat.domain.AiChatFeedbackValue;
 import com.storix.domain.domains.aichat.domain.AiChatReport;
-import com.storix.domain.domains.aichat.domain.AiChatReportReason;
 import com.storix.domain.domains.aichat.dto.AiChatFeedbackInfo;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.exception.AiChatAnswerNotFoundException;
@@ -45,8 +44,8 @@ public class AiChatFeedbackService {
     }
 
     @Transactional
-    public void report(Long userId, Long messageId, Long worksId, AiChatReportReason reason, String detail) {
-        aiChatReportAdaptor.saveOnce(AiChatReport.of(userId, messageId, worksId, reason, detail));
+    public void report(Long userId, Long messageId) {
+        aiChatReportAdaptor.saveOnce(AiChatReport.of(userId, messageId));
     }
 
     @Transactional(readOnly = true)
