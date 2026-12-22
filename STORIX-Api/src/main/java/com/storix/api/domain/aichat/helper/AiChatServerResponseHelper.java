@@ -10,6 +10,7 @@ import com.storix.api.domain.aichat.controller.dto.AiChatUsage;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
+import com.storix.domain.domains.favorite.service.FavoriteService;
 import com.storix.domain.domains.library.service.LibraryService;
 import com.storix.infrastructure.external.aichat.client.AiServerClient;
 import com.storix.infrastructure.external.aichat.dto.AiServerChatContext;
@@ -50,6 +51,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
     private final ObjectMapper objectMapper;
     private final AiChatMessageService aiChatMessageService;
     private final LibraryService libraryService;
+    private final FavoriteService favoriteService;
     private final AiChatWorksJsonHelper aiChatWorksJsonHelper;
     private final AiChatMetricsHelper aiChatMetricsHelper;
 
@@ -69,7 +71,8 @@ public class AiChatServerResponseHelper implements AiChatResponder {
                         question.adultVerified(),
                         question.worksTypes(),
                         libraryWorkIds,
-                        question.preferredWorksId()
+                        question.preferredWorksId(),
+                        favoriteService.findRecentFavoriteWorksIds(question.userId(), AiServerSearchPolicy.MAX_FAVORITE_WORKS)
                 ),
                 AiServerChatContext.of(recent, aiChatWorksJsonHelper.readWorkIds(recent))
         );

@@ -32,6 +32,12 @@ public interface FavoriteWorksRepository extends JpaRepository<FavoriteWorks, Lo
             "WHERE f.userId = :userId")
     Slice<Long> findWorksIdsByUserId(@Param("userId") Long userId, Pageable pageable);
 
+    // AI 작품 검색용. 최근에 담은 순
+    @Query("SELECT f.worksId FROM FavoriteWorks f " +
+            "WHERE f.userId = :userId " +
+            "ORDER BY f.createdAt DESC, f.id DESC")
+    List<Long> findRecentWorksIdsByUserId(@Param("userId") Long userId, Pageable pageable);
+
     // 선호 해시태그 용
     @Query("SELECT f.worksId FROM FavoriteWorks f " +
             "WHERE f.userId = :userId")
