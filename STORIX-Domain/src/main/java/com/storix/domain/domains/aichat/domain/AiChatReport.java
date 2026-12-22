@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 @Getter
 @Table(
         name = "ai_chat_reports",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_ai_chat_report_user_message", columnNames = {"user_id", "ai_chat_message_id"})
+        },
         indexes = {
                 @Index(name = "idx_ai_chat_report_message", columnList = "ai_chat_message_id")
         }
@@ -28,26 +31,12 @@ public class AiChatReport extends BaseTimeEntity {
     @Column(name = "ai_chat_message_id", nullable = false)
     private Long messageId;
 
-    // 없으면 답변 전체 신고. 답변 기록 그대로라 작품 병합 때 안 옮김
-    @Column(name = "recommended_works_id")
-    private Long worksId;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private AiChatReportReason reason;
-
-    @Column(length = 500)
-    private String detail;
-
-    private AiChatReport(Long userId, Long messageId, Long worksId, AiChatReportReason reason, String detail) {
+    private AiChatReport(Long userId, Long messageId) {
         this.userId = userId;
         this.messageId = messageId;
-        this.worksId = worksId;
-        this.reason = reason;
-        this.detail = detail;
     }
 
-    public static AiChatReport of(Long userId, Long messageId, Long worksId, AiChatReportReason reason, String detail) {
-        return new AiChatReport(userId, messageId, worksId, reason, detail);
+    public static AiChatReport of(Long userId, Long messageId) {
+        return new AiChatReport(userId, messageId);
     }
 }

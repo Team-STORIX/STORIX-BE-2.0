@@ -3,7 +3,6 @@ package com.storix.api.domain.aichat.controller;
 import com.storix.api.domain.aichat.controller.dto.AiChatEntryResponse;
 import com.storix.api.domain.aichat.controller.dto.AiChatFeedbackRequest;
 import com.storix.api.domain.aichat.controller.dto.AiChatMessagesResponse;
-import com.storix.api.domain.aichat.controller.dto.AiChatReportRequest;
 import com.storix.api.domain.aichat.controller.dto.AiChatSettingRequest;
 import com.storix.api.domain.aichat.controller.dto.AiChatSettingResponse;
 import com.storix.api.domain.aichat.usecase.AiChatEntryUseCase;
@@ -120,15 +119,13 @@ public class AiChatController {
     }
 
     @PostMapping("/messages/{messageId}/reports")
-    @Operation(summary = "[7] 답변 신고", description = "답변 또는 카드를 신고합니다. 카드 신고면 workId 를 넣고, 답변 전체 신고면 비워주세요.   \n" +
-            "- 사유 선택지 문구는 기획 확인 전 임시입니다   \n" +
-            "- 같은 답변 · 작품을 다시 신고하면 409 (AI_CHAT_ERROR_009)   \n" +
-            "- 내 대화의 챗봇 답변이 아니면 404 (AI_CHAT_ERROR_007), 그 답변에 없는 작품이면 400 (AI_CHAT_ERROR_008)")
+    @Operation(summary = "[7] 답변 신고", description = "챗봇 답변을 신고합니다. 본문은 없습니다.   \n" +
+            "- 같은 답변을 다시 신고하면 409 (AI_CHAT_ERROR_009)   \n" +
+            "- 내 대화의 챗봇 답변이 아니면 404 (AI_CHAT_ERROR_007)")
     public CustomResponse<Void> report(
             @AuthenticationPrincipal AuthUserDetails authUser,
-            @PathVariable Long messageId,
-            @Valid @RequestBody AiChatReportRequest request
+            @PathVariable Long messageId
     ) {
-        return aiChatFeedbackUseCase.report(authUser.getUserId(), messageId, request);
+        return aiChatFeedbackUseCase.report(authUser.getUserId(), messageId);
     }
 }

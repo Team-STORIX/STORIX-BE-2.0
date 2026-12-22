@@ -18,9 +18,7 @@ CREATE TABLE `ai_chat_reports` (
   `updated_at` datetime(6) DEFAULT NULL,
   `user_id` bigint NOT NULL,
   `ai_chat_message_id` bigint NOT NULL,
-  `recommended_works_id` bigint DEFAULT NULL,
-  `reason` enum('WRONG_INFO','IRRELEVANT','INAPPROPRIATE','ETC') NOT NULL,
-  `detail` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`ai_chat_report_id`),
+  UNIQUE KEY `uk_ai_chat_report_user_message` (`user_id`,`ai_chat_message_id`),
   KEY `idx_ai_chat_report_message` (`ai_chat_message_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -1,7 +1,6 @@
 package com.storix.api.domain.aichat.usecase;
 
 import com.storix.api.domain.aichat.controller.dto.AiChatFeedbackRequest;
-import com.storix.api.domain.aichat.controller.dto.AiChatReportRequest;
 import com.storix.api.domain.aichat.helper.AiChatWorksJsonHelper;
 import com.storix.common.annotation.UseCase;
 import com.storix.common.code.SuccessCode;
@@ -29,12 +28,9 @@ public class AiChatFeedbackUseCase {
         return CustomResponse.onSuccess(SuccessCode.AI_CHAT_FEEDBACK_DELETE_SUCCESS);
     }
 
-    public CustomResponse<Void> report(Long userId, Long messageId, AiChatReportRequest request) {
-        AiChatMessageInfo answer = aiChatFeedbackService.findAnswer(userId, messageId);
-        if (request.workId() != null) {
-            aiChatWorksJsonHelper.requireWork(answer, request.workId());
-        }
-        aiChatFeedbackService.report(userId, messageId, request.workId(), request.reason(), request.detail());
+    public CustomResponse<Void> report(Long userId, Long messageId) {
+        aiChatFeedbackService.findAnswer(userId, messageId);
+        aiChatFeedbackService.report(userId, messageId);
         return CustomResponse.onSuccess(SuccessCode.AI_CHAT_REPORT_SUCCESS);
     }
 }
