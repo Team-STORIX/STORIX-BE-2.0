@@ -1,5 +1,7 @@
 package com.storix.domain.domains.works.service;
 
+import com.storix.domain.domains.readingthread.adaptor.ReadingThreadAdaptor;
+import com.storix.domain.domains.readingthread.publisher.ReadingThreadStatsPublisher;
 import com.storix.common.exception.STORIXDynamicException;
 import com.storix.domain.domains.favorite.adaptor.FavoriteWorksAdaptor;
 import com.storix.domain.domains.genrescore.adaptor.GenreScoreAdaptor;
@@ -44,6 +46,8 @@ class WorksMergeServiceTest {
     @Mock private GenreScoreAdaptor genreScoreAdaptor;
     @Mock private ExplorationAdaptor explorationAdaptor;
     @Mock private ReviewAdaptor reviewAdaptor;
+    @Mock private ReadingThreadAdaptor readingThreadAdaptor;
+    @Mock private ReadingThreadStatsPublisher readingThreadStatsPublisher;
     @Mock private BoardAdaptor boardAdaptor;
     @Mock private TopicRoomAdaptor topicRoomAdaptor;
     @InjectMocks private WorksMergeService worksMergeService;

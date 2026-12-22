@@ -97,7 +97,7 @@ class AiChatServerResponseHelperTest {
                 new AiChatMessageInfo(1L, AiChatMessageRole.USER, AiChatMessageType.TEXT, "로판", null, null, null),
                 new AiChatMessageInfo(2L, AiChatMessageRole.CHATBOT, AiChatMessageType.TEXT, "이거요", AiChatAnswerStatus.OK,
                         "[{\"rank\":1,\"workId\":7,\"reason\":\"이유\",\"matchedClues\":[]}]", null)));
-        given(libraryService.findReviewedWorksIds(1L)).willReturn(List.of(3L));
+        given(libraryService.findLibraryWorksIds(1L)).willReturn(List.of(3L));
         return new AiChatServerResponseHelper(client, MAPPER, aiChatMessageService, libraryService,
                 new AiChatWorksJsonHelper(MAPPER), new AiChatMetricsHelper(meterRegistry, "server"));
     }

@@ -1,5 +1,8 @@
 package com.storix.domain.domains.works.service;
 
+import com.storix.domain.domains.works.exception.UnknownWorksException;
+import com.storix.domain.domains.works.dto.LibraryWorksInfo;
+import com.storix.domain.domains.works.dto.WorksHeaderInfo;
 import com.storix.domain.domains.topicroom.adaptor.TopicRoomAdaptor;
 import com.storix.domain.domains.plus.adaptor.ReviewAdaptor;
 import com.storix.domain.domains.adultverification.adaptor.AdultVerificationAdaptor;
@@ -35,6 +38,16 @@ public class WorksService {
     private final AdultVerificationAdaptor adultVerificationAdaptor;
 
     private final ReviewAdaptor reviewAdaptor;
+
+    @Transactional(readOnly = true)
+    public WorksHeaderInfo getWorksHeader(Long userId, Long worksId) {
+        LibraryWorksInfo works = worksAdaptor.getLibraryWorksInfo(List.of(worksId)).stream()
+                .findFirst()
+                .orElseThrow(() -> UnknownWorksException.EXCEPTION);
+        boolean excludeAdult = AdultContentPolicy.isAdultOnly(works.ageClassification())
+                && adultVerificationAdaptor.excludeAdultFor(userId);
+        return WorksHeaderInfo.of(works, excludeAdult);
+    }
 
     @Transactional(readOnly = true)
     public WorksDetailResponseDto getWorksDetail(Long userId, Long worksId) {

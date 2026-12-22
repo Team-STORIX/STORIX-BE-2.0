@@ -4,6 +4,9 @@ import com.storix.domain.domains.favorite.adaptor.FavoriteWorksAdaptor;
 import com.storix.domain.domains.genrescore.adaptor.GenreScoreAdaptor;
 import com.storix.domain.domains.plus.adaptor.BoardAdaptor;
 import com.storix.domain.domains.plus.adaptor.ReviewAdaptor;
+import com.storix.domain.domains.readingthread.adaptor.ReadingThreadAdaptor;
+import com.storix.domain.domains.readingthread.domain.ReadingThread;
+import com.storix.domain.domains.readingthread.publisher.ReadingThreadStatsPublisher;
 import com.storix.domain.domains.plus.domain.Rating;
 import com.storix.domain.domains.preference.adaptor.ExplorationAdaptor;
 import com.storix.domain.domains.topicroom.adaptor.TopicRoomAdaptor;
@@ -31,6 +34,8 @@ public class WorksMergeService {
     private final GenreScoreAdaptor genreScoreAdaptor;
     private final ExplorationAdaptor explorationAdaptor;
     private final ReviewAdaptor reviewAdaptor;
+    private final ReadingThreadAdaptor readingThreadAdaptor;
+    private final ReadingThreadStatsPublisher readingThreadStatsPublisher;
     private final BoardAdaptor boardAdaptor;
     private final TopicRoomAdaptor topicRoomAdaptor;
 
@@ -61,6 +66,11 @@ public class WorksMergeService {
             counts.add(WorksMergeTarget.REVIEW, reviewAdaptor.moveWorks(dropWorksId, keepWorksId));
             counts.add(WorksMergeTarget.READER_BOARD, boardAdaptor.moveReaderBoards(dropWorksId, keepWorksId));
             counts.add(WorksMergeTarget.TOPIC_ROOM, topicRoomAdaptor.moveWorks(dropWorksId, keepWorksId));
+
+            List<ReadingThread> mergedThreads = readingThreadAdaptor.mergeDuplicatedThreads(dropWorksId, keepWorksId);
+            mergedThreads.forEach(thread -> readingThreadStatsPublisher.publishChanged(thread.getId(), thread.getUserId()));
+            counts.add(WorksMergeTarget.READING_THREAD,
+                    new WorksMoveCount(readingThreadAdaptor.moveWorks(dropWorksId, keepWorksId), mergedThreads.size()));
         }
 
         // 4. 작품 정보 · 플랫폼 · 해시태그 합치고 drop 삭제. 벌크 쿼리가 영속성 컨텍스트를 비워 여기서 다시 읽음

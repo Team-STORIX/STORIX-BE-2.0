@@ -35,7 +35,7 @@ public class InternalAiUserContextUseCase {
                 genreScoreQueryService.getRawScores(userId),
                 context.favoriteGenres(),
                 hashtagRecommendService.calculatePersonalizedHashtags(context, HASHTAG_LIMIT),
-                libraryService.findReviewedWorksIds(userId),
+                libraryService.findLibraryWorksIds(userId),
                 favoriteService.findFavoriteWorksIds(userId));
     }
 }
