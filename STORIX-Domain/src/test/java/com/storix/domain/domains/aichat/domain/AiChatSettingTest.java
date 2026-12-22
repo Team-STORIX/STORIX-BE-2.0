@@ -29,7 +29,7 @@ class AiChatSettingTest {
         AiChatSetting setting = AiChatSetting.defaultOf(1L);
 
         setting.update(true, Set.of(WorksType.WEBTOON, WorksType.BOOK));
-        setting.completeOnboarding(1);
+        setting.completeOnboarding(1, null);
 
         assertThat(setting.isAdultEnabled()).isTrue();
         assertThat(setting.getWorksTypes()).containsExactlyInAnyOrder(WorksType.WEBTOON, WorksType.BOOK);
@@ -50,7 +50,7 @@ class AiChatSettingTest {
     @DisplayName("온보딩 버전이 오르면 다시 보여 준다")
     void onboardingVersionBump() {
         AiChatSetting setting = AiChatSetting.defaultOf(1L);
-        setting.completeOnboarding(1);
+        setting.completeOnboarding(1, null);
 
         assertThat(setting.hasSeenOnboarding(2)).isFalse();
     }

@@ -103,7 +103,7 @@ class AiChatServerResponseHelperTest {
     }
 
     private static AiChatQuestion question() {
-        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), false);
+        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), 8L, false);
     }
 
     @Test
@@ -140,7 +140,7 @@ class AiChatServerResponseHelperTest {
                 "progress:SEARCHING:작품 찾는 중…",
                 "token:이건 ",
                 "token:어때요",
-                "works:v1:[1=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
+                "works:v1:[1=3, 2=5]:candidates=[3, 5, 6]:raw=[3, 5, 99]",
                 "done:OK:elapsedMs=1200:usage=[AiChatUsage[model=claude-sonnet-5-5, inputTokens=10, outputTokens=5, cacheReadTokens=0, cacheWriteTokens=7]]");
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "input").counter().count()).isEqualTo(10);
         assertThat(meterRegistry.get("ai.chat.tokens").tags("model", "claude-sonnet-5-5", "type", "output").counter().count()).isEqualTo(5);
@@ -155,6 +155,7 @@ class AiChatServerResponseHelperTest {
         assertThat(body.get("policy").get("adultVerified").asBoolean()).isFalse();
         assertThat(body.get("policy").get("workTypes").get(0).asText()).isEqualTo("WEBTOON");
         assertThat(body.get("policy").get("excludedWorkIds").get(0).asLong()).isEqualTo(3L);
+        assertThat(body.get("policy").get("preferredWorkId").asLong()).isEqualTo(8L);
         assertThat(body.get("context").get("turns").get(1).get("role").asText()).isEqualTo("assistant");
         assertThat(body.get("context").get("turns").get(1).get("workIds").get(0).asLong()).isEqualTo(7L);
         assertThat(body.get("context").get("shownWorkIds").get(0).asLong()).isEqualTo(7L);

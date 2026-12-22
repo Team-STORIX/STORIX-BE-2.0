@@ -68,7 +68,8 @@ public class AiChatServerResponseHelper implements AiChatResponder {
                         question.adultDefault(),
                         question.adultVerified(),
                         question.worksTypes(),
-                        libraryWorkIds
+                        libraryWorkIds,
+                        question.preferredWorksId()
                 ),
                 AiServerChatContext.of(recent, aiChatWorksJsonHelper.readWorkIds(recent))
         );
@@ -88,7 +89,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isEmpty()) {
-                    if (event != null && dispatch(question, libraryWorkIds, event, data.toString(), sink)) {
+                    if (event != null && dispatch(question, event, data.toString(), sink)) {
                         return;
                     }
                     event = null;
@@ -116,7 +117,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
         }
     }
 
-    private boolean dispatch(AiChatQuestion question, List<Long> libraryWorkIds, String event, String data,
+    private boolean dispatch(AiChatQuestion question, String event, String data,
                              AiChatAnswerSink sink) throws IOException {
         switch (event) {
             case "progress" -> {
@@ -130,14 +131,14 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             }
             case "works" -> {
                 AiServerWorksEvent works = objectMapper.readValue(data, AiServerWorksEvent.class);
-                List<AiServerRecommendedWork> trusted = works.trustedWorks(libraryWorkIds, MAX_WORKS);
+                List<AiServerRecommendedWork> trusted = works.trustedWorks(MAX_WORKS);
                 int received = works.recommendedWorks() == null ? 0 : works.recommendedWorks().size();
                 if (trusted.size() < Math.min(received, MAX_WORKS)) {
                     log.atWarn()
                             .addKeyValue("messageId", question.messageId())
                             .addKeyValue("received", received)
                             .addKeyValue("trusted", trusted.size())
-                            .log(">>> [AiChat] 후보 밖 · 중복 · 서재 추천 작품 버림");
+                            .log(">>> [AiChat] 후보 밖 · 중복 추천 작품 버림");
                 }
                 sink.works(trusted.stream()
                         .map(work -> new AiChatRawWork(

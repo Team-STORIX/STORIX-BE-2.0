@@ -47,6 +47,10 @@ public class AiChatSetting extends BaseTimeEntity {
     @Column(name = "onboarding_version")
     private Integer onboardingVersion;
 
+    // 온보딩에서 서재에서 고른 작품. 건너뛰면 null. 설정 화면에서는 안 바꾼다
+    @Column(name = "preferred_works_id")
+    private Long preferredWorksId;
+
     private AiChatSetting(Long userId) {
         this.userId = userId;
         this.adultEnabled = false;
@@ -70,8 +74,9 @@ public class AiChatSetting extends BaseTimeEntity {
         this.worksTypes = worksTypes.isEmpty() ? EnumSet.noneOf(WorksType.class) : EnumSet.copyOf(worksTypes);
     }
 
-    public void completeOnboarding(int version) {
+    public void completeOnboarding(int version, Long preferredWorksId) {
         this.onboardingVersion = version;
+        this.preferredWorksId = preferredWorksId;
     }
 
     public boolean hasSeenOnboarding(int currentVersion) {

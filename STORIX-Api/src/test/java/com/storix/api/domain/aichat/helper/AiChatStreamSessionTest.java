@@ -51,7 +51,7 @@ import static org.mockito.Mockito.verify;
 class AiChatStreamSessionTest {
 
     private static final AiChatQuestion QUESTION =
-            new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), false);
+            new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), null, false);
 
     private static final AiChatDoneDebug DONE_DEBUG =
             new AiChatDoneDebug(5123L, List.of(new AiChatUsage("claude-sonnet-5-5", 10, 5, 3, 7)));
@@ -266,7 +266,7 @@ class AiChatStreamSessionTest {
     }
 
     private AiChatStreamSession debugSession() {
-        AiChatQuestion debugQuestion = new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), true);
+        AiChatQuestion debugQuestion = new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), null, true);
         return new AiChatStreamSession(debugQuestion, emitter, aiChatMessageService,
                 worksCardService, new AiChatWorksJsonHelper(new ObjectMapper()),
                 new AiChatMetricsHelper(meterRegistry, "mock"), aiChatUsageLimitHelper);
@@ -287,7 +287,7 @@ class AiChatStreamSessionTest {
     @Test
     @DisplayName("debug 대상이면 거르기 전 ID 를 그대로 보내고, 저장하는 작품 목록에는 넣지 않는다")
     void debugForTester() throws IOException {
-        AiChatQuestion debugQuestion = new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), true);
+        AiChatQuestion debugQuestion = new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), null, true);
         AiChatStreamSession debugSession = new AiChatStreamSession(debugQuestion, emitter, aiChatMessageService,
                 worksCardService, new AiChatWorksJsonHelper(new ObjectMapper()),
                 new AiChatMetricsHelper(meterRegistry, "mock"), aiChatUsageLimitHelper);
