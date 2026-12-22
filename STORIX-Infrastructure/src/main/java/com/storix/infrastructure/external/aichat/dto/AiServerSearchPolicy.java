@@ -6,11 +6,17 @@ import java.util.List;
 import java.util.Set;
 
 public record AiServerSearchPolicy(
+
         boolean adultDefault,
+
         boolean adultVerified,
+
         Set<WorksType> workTypes,
+
         List<Long> excludedWorkIds,
+
         Long preferredWorkId,
+
         // 최근에 담은 순
         List<Long> favoriteWorkIds
 ) {

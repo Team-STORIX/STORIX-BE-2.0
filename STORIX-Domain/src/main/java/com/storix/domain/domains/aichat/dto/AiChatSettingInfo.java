@@ -6,9 +6,13 @@ import com.storix.domain.domains.works.domain.WorksType;
 import java.util.Set;
 
 public record AiChatSettingInfo(
+
         boolean adultEnabled,
+
         Set<WorksType> worksTypes,
+
         Integer onboardingVersion,
+
         Long preferredWorksId
 ) {
     public static AiChatSettingInfo from(AiChatSetting setting) {

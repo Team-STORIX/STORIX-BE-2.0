@@ -7,8 +7,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 public record AiChatEntryResponse(
+
         @Schema(description = "온보딩을 볼 차례면 내려준다. null 이면 지난 대화를 불러와 바로 이어 간다", nullable = true)
         AiChatOnboardingResponse onboarding,
+
         @Schema(description = "예시 질문")
         List<String> exampleQuestions
 ) {

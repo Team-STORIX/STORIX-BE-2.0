@@ -7,8 +7,11 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 public record AiServerWorksEvent(
+
         List<AiServerRecommendedWork> recommendedWorks,
+
         List<Long> candidateWorkIds,
+
         String pipelineVersion
 ) {
     // 거르기 전 추천 ID. rank 순
