@@ -70,7 +70,7 @@ class AiChatMockResponseHelperTest {
     }
 
     private static AiChatQuestion question(String text, boolean adultDefault) {
-        return new AiChatQuestion(1L, 10L, 100L, text, adultDefault, adultDefault, Set.of(), false);
+        return new AiChatQuestion(1L, 10L, 100L, text, adultDefault, adultDefault, Set.of(), null, false);
     }
 
     @Test

@@ -15,17 +15,17 @@ class AiServerWorksEventTest {
     }
 
     @Test
-    @DisplayName("후보 밖 · 서재 · 중복 작품은 버리고 순위를 1 부터 다시 매긴다")
+    @DisplayName("후보 밖 · 중복 작품은 버리고 순위를 1 부터 다시 매긴다")
     void keepOnlyTrusted() {
         AiServerWorksEvent event = new AiServerWorksEvent(
                 List.of(work(3, 3L), work(1, 1L), work(2, 99L), work(4, 1L), work(5, 4L), work(6, null)),
                 List.of(1L, 3L, 4L, 5L),
                 "v1");
 
-        List<AiServerRecommendedWork> trusted = event.trustedWorks(List.of(4L), 5);
+        List<AiServerRecommendedWork> trusted = event.trustedWorks(5);
 
-        assertThat(trusted).extracting(AiServerRecommendedWork::workId).containsExactly(1L, 3L);
-        assertThat(trusted).extracting(AiServerRecommendedWork::rank).containsExactly(1, 2);
+        assertThat(trusted).extracting(AiServerRecommendedWork::workId).containsExactly(1L, 3L, 4L);
+        assertThat(trusted).extracting(AiServerRecommendedWork::rank).containsExactly(1, 2, 3);
         assertThat(trusted.get(0).matchedClues()).isEmpty();
     }
 
@@ -37,12 +37,12 @@ class AiServerWorksEventTest {
                 List.of(1L, 2L, 3L),
                 "v1");
 
-        assertThat(event.trustedWorks(List.of(), 2)).extracting(AiServerRecommendedWork::workId).containsExactly(1L, 2L);
+        assertThat(event.trustedWorks(2)).extracting(AiServerRecommendedWork::workId).containsExactly(1L, 2L);
     }
 
     @Test
     @DisplayName("추천 · 후보가 비어 오면 빈 목록")
     void emptyWhenNull() {
-        assertThat(new AiServerWorksEvent(null, null, "v1").trustedWorks(List.of(), 5)).isEmpty();
+        assertThat(new AiServerWorksEvent(null, null, "v1").trustedWorks(5)).isEmpty();
     }
 }
