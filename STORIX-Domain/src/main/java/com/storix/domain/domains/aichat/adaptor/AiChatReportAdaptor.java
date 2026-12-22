@@ -24,4 +24,8 @@ public class AiChatReportAdaptor {
             throw AiChatAlreadyReportedException.EXCEPTION;
         }
     }
+
+    public int deleteByUserId(Long userId) {
+        return aiChatReportRepository.deleteByUserId(userId);
+    }
 }
