@@ -1,10 +1,12 @@
 package com.storix.api.domain.aichat.controller;
 
 import com.storix.api.domain.aichat.controller.dto.AiChatEntryResponse;
+import com.storix.api.domain.aichat.controller.dto.AiChatFeedbackRequest;
 import com.storix.api.domain.aichat.controller.dto.AiChatMessagesResponse;
 import com.storix.api.domain.aichat.controller.dto.AiChatSettingRequest;
 import com.storix.api.domain.aichat.controller.dto.AiChatSettingResponse;
 import com.storix.api.domain.aichat.usecase.AiChatEntryUseCase;
+import com.storix.api.domain.aichat.usecase.AiChatFeedbackUseCase;
 import com.storix.api.domain.aichat.usecase.AiChatHistoryUseCase;
 import com.storix.api.domain.aichat.usecase.AiChatSettingUseCase;
 import com.storix.common.payload.CustomResponse;
@@ -17,7 +19,10 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,6 +39,7 @@ public class AiChatController {
     private final AiChatEntryUseCase aiChatEntryUseCase;
     private final AiChatSettingUseCase aiChatSettingUseCase;
     private final AiChatHistoryUseCase aiChatHistoryUseCase;
+    private final AiChatFeedbackUseCase aiChatFeedbackUseCase;
 
     @GetMapping
     @Operation(summary = "[1] 진입", description = "AI 작품 검색 화면에 들어올 때 호출해주세요.   \n" +
@@ -79,12 +85,47 @@ public class AiChatController {
     @GetMapping("/messages")
     @Operation(summary = "[4] 지난 대화", description = "진입 후 onboarding 이 null 이면 호출해주세요. 최근 size 개를 오래된 순으로 줍니다.   \n" +
             "위로 스크롤하면 messages 맨 앞 messageId 를 before 로 넣어 다시 부릅니다. hasNext 가 false 면 끝입니다.   \n" +
-            "챗봇 답변은 status 로 화면을 고릅니다 (질문 보내기 API 설명 참고). 온보딩 기록은 type ONBOARDING 입니다.")
+            "챗봇 답변은 status 로 화면을 고릅니다 (질문 보내기 API 설명 참고). 온보딩 기록은 type ONBOARDING 입니다.   \n" +
+            "myFeedbacks 로 카드의 도움이 됐어요 · 아니에요 버튼 상태를 그립니다.")
     public CustomResponse<AiChatMessagesResponse> findMessages(
             @AuthenticationPrincipal AuthUserDetails authUser,
             @RequestParam(required = false) Long before,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size
     ) {
         return aiChatHistoryUseCase.findMessages(authUser.getUserId(), before, size);
+    }
+
+    @PutMapping("/messages/{messageId}/works/{workId}/feedback")
+    @Operation(summary = "[5] 결과 카드 피드백", description = "카드의 도움이 됐어요 · 아니에요를 누르면 호출해주세요. 다시 누르면 값이 바뀝니다.   \n" +
+            "- 내 대화의 챗봇 답변이 아니면 404 (AI_CHAT_ERROR_007)   \n" +
+            "- 그 답변에서 추천하지 않은 작품이면 400 (AI_CHAT_ERROR_008)")
+    public CustomResponse<Void> saveFeedback(
+            @AuthenticationPrincipal AuthUserDetails authUser,
+            @PathVariable Long messageId,
+            @PathVariable Long workId,
+            @Valid @RequestBody AiChatFeedbackRequest request
+    ) {
+        return aiChatFeedbackUseCase.saveFeedback(authUser.getUserId(), messageId, workId, request);
+    }
+
+    @DeleteMapping("/messages/{messageId}/works/{workId}/feedback")
+    @Operation(summary = "[6] 결과 카드 피드백 취소", description = "누른 버튼을 다시 눌러 끄면 호출해주세요. 누른 적 없어도 성공입니다.")
+    public CustomResponse<Void> deleteFeedback(
+            @AuthenticationPrincipal AuthUserDetails authUser,
+            @PathVariable Long messageId,
+            @PathVariable Long workId
+    ) {
+        return aiChatFeedbackUseCase.deleteFeedback(authUser.getUserId(), messageId, workId);
+    }
+
+    @PostMapping("/messages/{messageId}/reports")
+    @Operation(summary = "[7] 답변 신고", description = "챗봇 답변을 신고합니다. 본문은 없습니다.   \n" +
+            "- 같은 답변을 다시 신고하면 409 (AI_CHAT_ERROR_009)   \n" +
+            "- 내 대화의 챗봇 답변이 아니면 404 (AI_CHAT_ERROR_007)")
+    public CustomResponse<Void> report(
+            @AuthenticationPrincipal AuthUserDetails authUser,
+            @PathVariable Long messageId
+    ) {
+        return aiChatFeedbackUseCase.report(authUser.getUserId(), messageId);
     }
 }
