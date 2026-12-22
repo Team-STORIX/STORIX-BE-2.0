@@ -36,7 +36,7 @@ public class AiChatMessageAdaptor {
                 AiChatAnswerStatus.ERROR, Limit.of(limit));
     }
 
-    // 이 대화방의 챗봇 답변만. 질문 · 온보딩 · 다른 사람 답변은 없는 것으로 본다
+    // 이 대화방 챗봇 답변만. 나머지는 없는 것으로 봄
     public AiChatMessage findAnswer(Long chatId, Long messageId) {
         return aiChatMessageRepository.findById(messageId)
                 .filter(message -> message.getChatId().equals(chatId)

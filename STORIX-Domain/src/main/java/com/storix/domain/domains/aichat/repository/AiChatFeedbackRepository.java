@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface AiChatFeedbackRepository extends JpaRepository<AiChatFeedback, Long> {
 
-    // 다시 누르면 값만 바꾼다. 유니크 키라 연달아 눌러도 한 행
+    // 다시 누르면 값만 바꿈. 연달아 눌러도 한 행
     @Modifying
     @Query(value = """
             INSERT INTO ai_chat_feedbacks (user_id, ai_chat_message_id, recommended_works_id, feedback, created_at, updated_at)

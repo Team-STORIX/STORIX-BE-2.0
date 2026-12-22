@@ -65,7 +65,6 @@ public class AiChatWorksJsonHelper {
         return result;
     }
 
-    // 피드백 · 신고는 그 답변에 실린 작품만
     public void requireWork(AiChatMessageInfo answer, Long workId) {
         boolean inAnswer = read(answer.messageId(), answer.worksJson()).stream()
                 .anyMatch(work -> work.workId().equals(workId));

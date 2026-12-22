@@ -12,7 +12,6 @@ public class AiChatReportAdaptor {
 
     private final AiChatReportRepository aiChatReportRepository;
 
-    // 같은 답변 · 작품은 한 번만 신고
     public AiChatReport saveOnce(AiChatReport report) {
         if (aiChatReportRepository.existsReport(report.getUserId(), report.getMessageId(), report.getWorksId())) {
             throw AiChatAlreadyReportedException.EXCEPTION;
