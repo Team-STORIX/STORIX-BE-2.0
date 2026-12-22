@@ -10,7 +10,7 @@ public record AiChatRecommendedWork(
         int rank,
         Long workId,
         String title,
-        @Schema(description = "작가명. 일반 작품 카드와 같은 값", example = "싱숑")
+        @Schema(description = "작가명. 일반 작품 카드와 같은 값", example = "작가")
         String artistName,
         @Schema(description = "성인 인증 전이면 19금 작품은 null", nullable = true)
         String thumbnailUrl,
