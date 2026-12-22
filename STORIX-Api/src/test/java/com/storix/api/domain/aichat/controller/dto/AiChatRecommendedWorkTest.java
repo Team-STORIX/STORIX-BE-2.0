@@ -18,7 +18,7 @@ class AiChatRecommendedWorkTest {
             List.of(new AiChatMatchedClue("은발 보라 눈", "COVER"), new AiChatMatchedClue("로판", "GENRE")));
 
     private static WorksCardInfo card(boolean adult) {
-        return new WorksCardInfo(5L, "작품", "cover.png", WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), adult);
+        return new WorksCardInfo(5L, "작품", "작가", "cover.png", WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), adult);
     }
 
     @Test
@@ -30,6 +30,7 @@ class AiChatRecommendedWorkTest {
         assertThat(work.isBlinded()).isTrue();
         assertThat(work.thumbnailUrl()).isNull();
         assertThat(work.title()).isEqualTo("작품");
+        assertThat(work.artistName()).isEqualTo("작가");
         assertThat(work.matchedClues()).extracting(AiChatMatchedClue::source).containsExactly("GENRE");
     }
 

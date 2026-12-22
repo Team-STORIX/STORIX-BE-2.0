@@ -77,7 +77,7 @@ class AiChatStreamSessionTest {
     }
 
     private static WorksCardInfo card(long id) {
-        return new WorksCardInfo(id, "작품 " + id, null, WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), false);
+        return new WorksCardInfo(id, "작품 " + id, "작가", null, WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), false);
     }
 
     private static AiChatRawWork raw(int rank, long id) {
@@ -106,7 +106,7 @@ class AiChatStreamSessionTest {
     @Test
     @DisplayName("성인 인증 전이어도 19금 작품은 버리지 않고 저장한다. 표지는 보여 줄 때 가린다")
     void keepAdultWorksWhenNotVerified() {
-        WorksCardInfo adult = new WorksCardInfo(5L, "19금", "cover.png", WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), true);
+        WorksCardInfo adult = new WorksCardInfo(5L, "19금", "작가", "cover.png", WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), true);
         given(worksCardService.findCards(any())).willReturn(Map.of(5L, adult));
         given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
 
