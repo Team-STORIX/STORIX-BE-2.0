@@ -11,6 +11,8 @@ spring:
 ai:
   chat:
     responder: server
+  index:
+    enabled: true
 
 # 트레이스는 같은 서버 Alloy 로 보내 Grafana Cloud Tempo 로 넘긴다
 management:
