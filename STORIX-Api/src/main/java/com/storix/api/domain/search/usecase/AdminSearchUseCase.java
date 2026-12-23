@@ -7,6 +7,7 @@ import com.storix.domain.domains.search.dto.WorksNicknameBulkResponse;
 import com.storix.domain.domains.search.dto.WorksNicknameResponse;
 import com.storix.domain.domains.search.dto.SearchReindexResponse;
 import com.storix.domain.domains.search.service.FeedIndexService;
+import com.storix.domain.domains.search.publisher.WorksAiIndexPublisher;
 import com.storix.domain.domains.search.service.WorksIndexService;
 import com.storix.domain.domains.search.service.WorksNicknameService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.List;
 public class AdminSearchUseCase {
 
     private final WorksIndexService worksIndexService;
+    private final WorksAiIndexPublisher worksAiIndexPublisher;
     private final FeedIndexService feedIndexService;
     private final WorksNicknameService worksNicknameService;
     private final WorksNicknameCsvHelper worksNicknameCsvHelper;
@@ -48,8 +50,9 @@ public class AdminSearchUseCase {
         // 1. 별칭 저장
         WorksNicknameResponse response = worksNicknameService.addNickname(worksId, request.nickname());
 
-        // 2. 커밋된 별칭으로 작품 · 게시글 문서 다시 색인
+        // 2. 커밋된 별칭으로 작품 · 게시글 · AI 검색 문서 다시 색인
         worksIndexService.indexWorks(worksId);
+        worksAiIndexPublisher.upsert(List.of(worksId));
         feedIndexService.indexBoardsOfWorks(List.of(worksId));
         return response;
     }
@@ -85,8 +88,9 @@ public class AdminSearchUseCase {
         // 1. 별칭 삭제
         worksNicknameService.deleteNickname(worksId, nicknameId);
 
-        // 2. 남은 별칭으로 작품 · 게시글 문서 다시 색인
+        // 2. 남은 별칭으로 작품 · 게시글 · AI 검색 문서 다시 색인
         worksIndexService.indexWorks(worksId);
+        worksAiIndexPublisher.upsert(List.of(worksId));
         feedIndexService.indexBoardsOfWorks(List.of(worksId));
     }
 }

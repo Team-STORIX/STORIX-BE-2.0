@@ -263,6 +263,13 @@ public class WorksAdaptor {
         return worksRepository.findAllById(worksIds);
     }
 
+    public List<Works> findWorksWithPlatformsAndHashtags(List<Long> worksIds) {
+        if (worksIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return worksRepository.findAllByIdWithPlatformsAndHashtags(worksIds);
+    }
+
     /** 작품 적재 */
     public List<Works> findByNormalizedNameAndWorksType(String normalizedName, WorksType worksType) {
         return worksRepository.findByNormalizedNameAndWorksTypeOrderByIdAsc(normalizedName, worksType);
