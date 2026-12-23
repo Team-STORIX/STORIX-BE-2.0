@@ -7,7 +7,7 @@
 # storix_app      앱 · batch. works-* · feeds-* 인덱스만
 # kibana_system   로컬 Kibana 가 ES 에 붙을 때
 # storix_reader   사람이 Kibana 로 볼 때. 읽기만
-# storix_ai       AI 서버. works_ai* 읽기만
+# storix_ai       AI 서버. works_ai* 읽기 · 문서 쓰기 · 지우기
 # 비밀번호는 화면에 찍지 않는다.
 set -eu
 cd "$(dirname "$0")"
@@ -57,7 +57,7 @@ es PUT /_security/user/storix_reader "{\"password\": \"$READER_PASSWORD\", \"rol
 
 es PUT /_security/role/storix_ai '{
   "cluster": ["monitor"],
-  "indices": [{"names": ["works_ai*"], "privileges": ["read", "view_index_metadata"]}]
+  "indices": [{"names": ["works_ai*"], "privileges": ["read", "view_index_metadata", "index", "delete"]}]
 }'
 es PUT /_security/user/storix_ai "{\"password\": \"$AI_PASSWORD\", \"roles\": [\"storix_ai\"]}"
 
