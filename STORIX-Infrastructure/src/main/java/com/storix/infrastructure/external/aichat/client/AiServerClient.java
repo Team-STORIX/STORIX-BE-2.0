@@ -1,7 +1,9 @@
 package com.storix.infrastructure.external.aichat.client;
 
 import com.storix.infrastructure.external.aichat.config.AiServerClientConfig;
+import com.storix.infrastructure.external.aichat.dto.AiServerIndexRequest;
 import com.storix.infrastructure.external.aichat.dto.AiServerSearchRequest;
+import feign.Request;
 import feign.Response;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
@@ -22,4 +24,12 @@ public interface AiServerClient {
             produces = MediaType.TEXT_EVENT_STREAM_VALUE
     )
     Response searchStream(@RequestBody AiServerSearchRequest request);
+
+    // 색인은 스트림보다 짧은 타임아웃을 options 로 넘긴다
+    @PostMapping(
+            value = "/internal/index/works",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    Response indexWorks(@RequestBody AiServerIndexRequest request, Request.Options options);
 }

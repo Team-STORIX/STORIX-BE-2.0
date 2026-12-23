@@ -157,4 +157,10 @@ public interface WorksRepository extends JpaRepository<Works, Long>, WorksReposi
             "LEFT JOIN FETCH w.hashtags " +
             "WHERE w.id IN :targetIds")
     List<Works> findAllByIdWithHashtags(@Param("targetIds") List<Long> targetIds);
+
+    @Query("SELECT DISTINCT w FROM Works w " +
+            "LEFT JOIN FETCH w.platforms " +
+            "LEFT JOIN FETCH w.hashtags " +
+            "WHERE w.id IN :worksIds")
+    List<Works> findAllByIdWithPlatformsAndHashtags(@Param("worksIds") List<Long> worksIds);
 }

@@ -121,6 +121,18 @@ public class AsyncConfig {
         return executor;
     }
 
+    @Bean(name = "aiIndexExecutor")
+    public Executor aiIndexExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(1);
+        executor.setMaxPoolSize(2);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("AiIndex-");
+        executor.setTaskDecorator(contextTaskDecorator());
+        executor.initialize();
+        return executor;
+    }
+
     @Bean(name = "s3CleanupExecutor")
     public Executor s3CleanupExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();

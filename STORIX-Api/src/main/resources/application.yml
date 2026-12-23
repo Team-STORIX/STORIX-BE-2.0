@@ -96,6 +96,9 @@ ai:
     daily-limit: 0
   server:
     base-url: http://storix-ai:8090
+  # 작품이 바뀔 때 AI 검색 색인에 바로 반영. AI 서버가 있는 dev 만 켬 (application-dev.yml)
+  index:
+    enabled: false
 
 # 쿼리 구간만 남긴다. 연결 획득 · 결과 읽기까지 남기면 쿼리 하나에 구간이 셋이 된다
 jdbc:
