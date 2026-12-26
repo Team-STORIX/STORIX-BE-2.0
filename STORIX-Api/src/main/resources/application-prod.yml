@@ -13,3 +13,7 @@ management:
   otlp:
     tracing:
       endpoint: http://storix-alloy:4318/v1/traces
+
+ai:
+  index:
+    enabled: true
