@@ -28,7 +28,6 @@ import java.util.List;
 @Component
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private static final long WINDOW_SECONDS = 60;
     private static final String LOCAL_PROFILE = "local";
     private static final String FORWARDED_FOR_HEADER = "X-Forwarded-For";
     private static final List<String> EXCLUDED_URI_PREFIXES = List.of(
@@ -78,21 +77,21 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 ? "user:" + user.getUserId()
                 : "ip:" + clientIp(request);
 
-        // 2. 1분 구간 횟수 집계
+        // 2. 정책 구간마다 횟수 집계
         long now = Instant.now().getEpochSecond();
-        String key = RedisKeyStatic.RateLimit.PREFIX + policy.name() + ":" + subject + ":" + now / WINDOW_SECONDS;
-        long count = rateLimitCounter.increment(key, WINDOW_SECONDS);
+        String key = RedisKeyStatic.RateLimit.PREFIX + policy.name() + ":" + subject + ":" + now / policy.getWindowSeconds();
+        long count = rateLimitCounter.increment(key, policy.getWindowSeconds());
 
         // 3. 초과 시 429. 로그는 구간마다 처음 넘었을 때만
-        if (count > policy.getLimitPerMinute()) {
-            if (count == policy.getLimitPerMinute() + 1) {
+        if (count > policy.getLimit()) {
+            if (count == policy.getLimit() + 1) {
                 log.atWarn()
                         .addKeyValue("policy", policy.name())
                         .addKeyValue("subject", subject)
-                        .addKeyValue("limit", policy.getLimitPerMinute())
+                        .addKeyValue("limit", policy.getLimit())
                         .log(">>> [RateLimit] 요청 횟수 초과");
             }
-            response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(WINDOW_SECONDS - now % WINDOW_SECONDS));
+            response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(policy.getWindowSeconds() - now % policy.getWindowSeconds()));
             throw TooManyRequestsException.EXCEPTION;
         }
         filterChain.doFilter(request, response);
