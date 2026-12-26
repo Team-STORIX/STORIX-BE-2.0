@@ -59,7 +59,7 @@ jobs:
             FILE_COUNT=$(gh api "$COMPARE_API" --jq '.files | length')
             # ci.yml 의 paths-ignore 와 같은 목록. 이 경로만 바뀌었으면 새 CI 가 안 돌아서 이 실행이 마지막 이미지다
             APP_FILES=$(gh api "$COMPARE_API" --jq '.files[].filename' \
-              | grep -vE '^(monitoring/|\.claude/|\.github/workflows/cd-monitoring\.yml$)' || true)
+              | grep -vE '^(monitoring/|\.claude/)' || true)
             if [ "$STATUS" != "ahead" ] || [ "${FILE_COUNT:-0}" -ge 300 ] || [ -n "$APP_FILES" ]; then
               STALE=true
               echo "Superseded: branch tip=$LATEST, this run=$SHA — skipping stale deploy."
@@ -126,6 +126,7 @@ jobs:
           ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
         run: |
           # app 은 blue/green 무중단 교체, batch 는 예약 작업 시간을 피해 교체한다. 순서는 deploy/deploy.sh 에 있다
+          # 이 파일은 main 배포도 develop 것으로 돈다(workflow_run). 배포할 커밋에 아직 없는 파일은 404 일 때만 건너뛴다
           RAW=https://raw.githubusercontent.com/Team-STORIX/STORIX-BE-2.0/${SHA}
           cat > /tmp/params.json << JSON
           {
@@ -146,8 +147,9 @@ jobs:
               "curl -sfL ${RAW}/monitoring/app-side/config.alloy -o alloy/config.alloy",
               "curl -sfL ${RAW}/caddy/Caddyfile -o caddy/Caddyfile",
               "curl -sfL ${RAW}/deploy/deploy.sh -o deploy.sh",
-              "curl -sfL ${RAW}/deploy/es-users.sh -o es-users.sh",
+              "c=\$(curl -sL -o es-users.sh -w '%{http_code}' ${RAW}/deploy/es-users.sh); [ \"\$c\" = 200 ] || { [ \"\$c\" = 404 ] && rm -f es-users.sh; }",
               "curl -sfL ${RAW}/deploy/boot-refresh.sh -o boot-refresh.sh",
+              "c=\$(curl -sL -o metrics-backup.py -w '%{http_code}' ${RAW}/deploy/metrics-backup.py); [ \"\$c\" = 200 ] || { [ \"\$c\" = 404 ] && rm -f metrics-backup.py; }",
               "curl -sfL ${RAW}/deploy/storix-env.service -o /etc/systemd/system/storix-env.service",
               "systemctl daemon-reload",
               "systemctl enable storix-env.service",

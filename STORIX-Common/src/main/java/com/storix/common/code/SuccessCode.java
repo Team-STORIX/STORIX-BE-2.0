@@ -169,7 +169,19 @@ public enum SuccessCode {
     AI_CHAT_RESET_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_002", "AI 작품 검색 대화 기록과 설정을 지웠습니다."),
     AI_CHAT_SETTING_LOAD_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_003", "챗봇 설정을 조회했습니다."),
     AI_CHAT_SETTING_SAVE_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_004", "챗봇 설정을 저장했습니다."),
-    AI_CHAT_MESSAGES_LOAD_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_005", "지난 대화를 조회했습니다.");
+    AI_CHAT_MESSAGES_LOAD_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_005", "지난 대화를 조회했습니다."),
+    AI_CHAT_FEEDBACK_SAVE_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_006", "결과 피드백을 저장했습니다."),
+    AI_CHAT_FEEDBACK_DELETE_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_007", "결과 피드백을 취소했습니다."),
+    AI_CHAT_REPORT_SUCCESS(HttpStatus.OK, "AI_CHAT_SUCCESS_008", "답변을 신고했습니다."),
+
+    // Reading thread
+    READING_THREAD_LOAD_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_001", "읽는 타래를 조회했습니다."),
+    READING_THREAD_MEMOS_LOAD_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_002", "읽타 메모 목록을 조회했습니다."),
+    READING_THREAD_MEMO_CREATE_SUCCESS(HttpStatus.CREATED, "READING_THREAD_SUCCESS_003", "읽타 메모를 등록했습니다."),
+    READING_THREAD_MEMO_UPDATE_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_004", "읽타 메모를 수정했습니다."),
+    READING_THREAD_MEMO_DELETE_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_005", "읽타 메모를 삭제했습니다."),
+    READING_THREAD_MEMO_LIKE_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_006", "읽타 메모 좋아요를 바꿨습니다."),
+    READING_THREAD_VISIBILITY_SUCCESS(HttpStatus.OK, "READING_THREAD_SUCCESS_007", "읽는 타래 공개 여부를 바꿨습니다.");
 
     private final HttpStatus httpStatus;
     private final String code;

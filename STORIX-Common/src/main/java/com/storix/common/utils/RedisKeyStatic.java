@@ -77,9 +77,19 @@ public final class RedisKeyStatic {
 
     public static final class Library {
         public static final String RECENT_PREFIX = "library:recent:";
-        public static final String REVIEW_COUNT_PREFIX = "library:review-count:";
+        // 값은 "전체:별점:읽는타래"
+        public static final String COUNTS_PREFIX = "library:counts:";
 
         private Library() {
+        }
+    }
+
+    public static final class ReadingThread {
+        // 값은 "메모수:최근회차"
+        public static final String STATS_PREFIX = "reading-thread:stats:";
+        public static final String MEMO_LIKE_COUNT_PREFIX = "reading-thread:memo-like-count:";
+
+        private ReadingThread() {
         }
     }
 

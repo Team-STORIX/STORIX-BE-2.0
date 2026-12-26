@@ -10,6 +10,7 @@ import com.storix.api.domain.aichat.controller.dto.AiChatUsage;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
+import com.storix.domain.domains.favorite.service.FavoriteService;
 import com.storix.domain.domains.library.service.LibraryService;
 import com.storix.infrastructure.external.aichat.client.AiServerClient;
 import com.storix.infrastructure.external.aichat.dto.AiServerChatContext;
@@ -50,6 +51,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
     private final ObjectMapper objectMapper;
     private final AiChatMessageService aiChatMessageService;
     private final LibraryService libraryService;
+    private final FavoriteService favoriteService;
     private final AiChatWorksJsonHelper aiChatWorksJsonHelper;
     private final AiChatMetricsHelper aiChatMetricsHelper;
 
@@ -58,7 +60,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
     public void respond(AiChatQuestion question, AiChatAnswerSink sink) {
         List<AiChatMessageInfo> recent = aiChatMessageService.findContext(question.chatId(), question.messageId(),
                 AiServerChatContext.MAX_TURNS);
-        List<Long> libraryWorkIds = libraryService.findReviewedWorksIds(question.userId());
+        List<Long> libraryWorkIds = libraryService.findLibraryWorksIds(question.userId());
         AiServerSearchRequest request = new AiServerSearchRequest(
                 question.chatId(),
                 question.messageId(),
@@ -68,7 +70,9 @@ public class AiChatServerResponseHelper implements AiChatResponder {
                         question.adultDefault(),
                         question.adultVerified(),
                         question.worksTypes(),
-                        libraryWorkIds
+                        libraryWorkIds,
+                        question.preferredWorksId(),
+                        favoriteService.findRecentFavoriteWorksIds(question.userId(), AiServerSearchPolicy.MAX_FAVORITE_WORKS)
                 ),
                 AiServerChatContext.of(recent, aiChatWorksJsonHelper.readWorkIds(recent))
         );
@@ -88,7 +92,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isEmpty()) {
-                    if (event != null && dispatch(question, libraryWorkIds, event, data.toString(), sink)) {
+                    if (event != null && dispatch(question, event, data.toString(), sink)) {
                         return;
                     }
                     event = null;
@@ -116,7 +120,7 @@ public class AiChatServerResponseHelper implements AiChatResponder {
         }
     }
 
-    private boolean dispatch(AiChatQuestion question, List<Long> libraryWorkIds, String event, String data,
+    private boolean dispatch(AiChatQuestion question, String event, String data,
                              AiChatAnswerSink sink) throws IOException {
         switch (event) {
             case "progress" -> {
@@ -130,14 +134,14 @@ public class AiChatServerResponseHelper implements AiChatResponder {
             }
             case "works" -> {
                 AiServerWorksEvent works = objectMapper.readValue(data, AiServerWorksEvent.class);
-                List<AiServerRecommendedWork> trusted = works.trustedWorks(libraryWorkIds, MAX_WORKS);
+                List<AiServerRecommendedWork> trusted = works.trustedWorks(MAX_WORKS);
                 int received = works.recommendedWorks() == null ? 0 : works.recommendedWorks().size();
                 if (trusted.size() < Math.min(received, MAX_WORKS)) {
                     log.atWarn()
                             .addKeyValue("messageId", question.messageId())
                             .addKeyValue("received", received)
                             .addKeyValue("trusted", trusted.size())
-                            .log(">>> [AiChat] 후보 밖 · 중복 · 서재 추천 작품 버림");
+                            .log(">>> [AiChat] 후보 밖 · 중복 추천 작품 버림");
                 }
                 sink.works(trusted.stream()
                         .map(work -> new AiChatRawWork(

@@ -23,16 +23,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     // 서재탭
     boolean existsByLibraryUserIdAndWorksIdAndDeletedFalse(Long libraryUserId, Long worksId);
 
-    @Query("SELECT new com.storix.domain.domains.plus.dto.ReviewedWorksIdAndRatingInfo(r.worksId, r.id, r.rating) " +
-            "FROM Review r " +
-            "WHERE r.libraryUserId = :userId AND r.deleted = false")
-    Slice<ReviewedWorksIdAndRatingInfo> findWorksIdsByUserId(@Param("userId") Long userId, Pageable pageable);
-
-    @Query("SELECT new com.storix.domain.domains.plus.dto.ReviewedWorksIdAndRatingInfo(r.worksId, r.id, r.rating) " +
-            "FROM Review r " +
-            "WHERE r.libraryUserId = :userId AND r.deleted = false")
-    List<ReviewedWorksIdAndRatingInfo> findAllWorksIdsByUserId(@Param("userId") Long userId);
-
     @Query("SELECT r.worksId " +
             "FROM Review r " +
             "WHERE r.libraryUserId = :userId")
@@ -93,20 +83,20 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
             """)
     List<AdminUserContentItemResponse> findAdminReviewContentsByIds(@Param("ids") List<Long> ids);
 
-    @Query("SELECT new com.storix.domain.domains.plus.dto.SliceReviewInfo(r.libraryUserId, r.id, r.isSpoiler, r.spoilerScript, r.content, r.rating, r.likeCount) " +
+    @Query("SELECT new com.storix.domain.domains.plus.dto.SliceReviewInfo(r.libraryUserId, r.id, r.isSpoiler, r.spoilerScript, r.content, r.rating, r.likeCount, r.createdAt) " +
             "FROM Review r " +
             "WHERE r.libraryUserId = :userId AND r.worksId = :worksId AND r.deleted = false")
     SliceReviewInfo findMySliceReviewInfo(@Param("userId") Long userId,
                                           @Param("worksId") Long worksId);
 
-    @Query("SELECT new com.storix.domain.domains.plus.dto.SliceReviewInfo(r.libraryUserId, r.id, r.isSpoiler, r.spoilerScript, r.content, r.rating, r.likeCount) " +
+    @Query("SELECT new com.storix.domain.domains.plus.dto.SliceReviewInfo(r.libraryUserId, r.id, r.isSpoiler, r.spoilerScript, r.content, r.rating, r.likeCount, r.createdAt) " +
             "FROM Review r " +
             "WHERE (:userId IS NULL OR r.libraryUserId <> :userId) AND r.worksId = :worksId AND r.deleted = false")
     Slice<SliceReviewInfo> findOtherSliceReviewInfo(@Param("userId") Long userId,
                                                     @Param("worksId") Long worksId,
                                                     Pageable pageable);
 
-    @Query("SELECT new com.storix.domain.domains.plus.dto.SliceReviewInfo(r.libraryUserId, r.id, r.isSpoiler, r.spoilerScript, r.content, r.rating, r.likeCount) " +
+    @Query("SELECT new com.storix.domain.domains.plus.dto.SliceReviewInfo(r.libraryUserId, r.id, r.isSpoiler, r.spoilerScript, r.content, r.rating, r.likeCount, r.createdAt) " +
             "FROM Review r " +
             "WHERE (:userId IS NULL OR r.libraryUserId <> :userId) AND r.worksId = :worksId AND r.libraryUserId NOT IN :blockedIds AND r.deleted = false")
     Slice<SliceReviewInfo> findOtherSliceReviewInfoExcludingBlocked(@Param("userId") Long userId,

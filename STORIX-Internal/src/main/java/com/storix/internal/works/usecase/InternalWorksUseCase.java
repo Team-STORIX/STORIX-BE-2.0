@@ -10,6 +10,7 @@ import com.storix.internal.works.controller.dto.WorksRenameRequest;
 import com.storix.common.annotation.UseCase;
 import com.storix.domain.domains.hashtag.service.HashtagCacheHelper;
 import com.storix.domain.domains.onboarding.service.OnboardingWorksHelper;
+import com.storix.domain.domains.search.publisher.WorksAiIndexPublisher;
 import com.storix.domain.domains.search.service.WorksIndexService;
 import com.storix.domain.domains.works.dto.HashtagRemoveResult;
 import com.storix.domain.domains.works.dto.WorksArtistInfoPage;
@@ -38,6 +39,7 @@ public class InternalWorksUseCase {
 
     private final WorksImportService worksImportService;
     private final WorksIndexService worksIndexService;
+    private final WorksAiIndexPublisher worksAiIndexPublisher;
     private final HashtagCacheHelper hashtagCacheHelper;
     private final WorksMergeService worksMergeService;
     private final WorksDeleteService worksDeleteService;
@@ -59,6 +61,7 @@ public class InternalWorksUseCase {
         if (!changedWorksIds.isEmpty()) {
             hashtagCacheHelper.evictGlobalMeta();
             worksIndexService.indexWorksBulk(changedWorksIds);
+            worksAiIndexPublisher.upsert(changedWorksIds);
         }
         return results;
     }
@@ -76,6 +79,7 @@ public class InternalWorksUseCase {
 
         worksIndexService.indexWorks(keepWorksId);
         worksIndexService.deleteWorks(result.mergedWorksIds());
+        worksAiIndexPublisher.publish(List.of(keepWorksId), result.mergedWorksIds());
         hashtagCacheHelper.evictGlobalMeta();
         if (result.onboardingPromoted()) onboardingWorksHelper.evictCache();
 
@@ -112,6 +116,7 @@ public class InternalWorksUseCase {
         List<Long> deletedWorksIds = result.deletedWorksIds();
         if (!deletedWorksIds.isEmpty()) {
             worksIndexService.deleteWorks(deletedWorksIds);
+            worksAiIndexPublisher.delete(deletedWorksIds);
             hashtagCacheHelper.evictGlobalMeta();
         }
         if (result.onboardingDeleted()) onboardingWorksHelper.evictCache();
@@ -138,6 +143,7 @@ public class InternalWorksUseCase {
         }
 
         worksIndexService.indexWorks(worksId);
+        worksAiIndexPublisher.upsert(List.of(worksId));
 
         log.atInfo()
                 .addKeyValue("worksId", worksId)
@@ -157,7 +163,10 @@ public class InternalWorksUseCase {
             worksImportLockHelper.unlock(token);
         }
 
-        if (!result.removed().isEmpty()) hashtagCacheHelper.evictGlobalMeta();
+        if (!result.removed().isEmpty()) {
+            hashtagCacheHelper.evictGlobalMeta();
+            worksAiIndexPublisher.upsert(List.of(worksId));
+        }
 
         log.atInfo()
                 .addKeyValue("worksId", worksId)
@@ -180,6 +189,8 @@ public class InternalWorksUseCase {
         } finally {
             worksImportLockHelper.unlock(token);
         }
+
+        if (!result.removed().isEmpty()) worksAiIndexPublisher.upsert(List.of(worksId));
 
         log.atInfo()
                 .addKeyValue("worksId", worksId)
@@ -205,6 +216,7 @@ public class InternalWorksUseCase {
         }
 
         hashtagCacheHelper.evictGlobalMeta();
+        worksAiIndexPublisher.upsert(result.affected().stream().flatMap(affected -> affected.worksIds().stream()).toList());
 
         result.affected().forEach(affected -> log.atInfo()
                 .addKeyValue("hashtag", affected.name())

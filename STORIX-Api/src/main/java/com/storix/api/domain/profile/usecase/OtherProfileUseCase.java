@@ -1,9 +1,13 @@
 package com.storix.api.domain.profile.usecase;
 
+import com.storix.api.domain.readingthread.helper.ReadingThreadStatsReadHelper;
 import com.storix.common.annotation.UseCase;
 import com.storix.common.code.SuccessCode;
 import com.storix.common.payload.CustomResponse;
 import com.storix.domain.domains.genrescore.service.GenreScoreQueryService;
+import com.storix.domain.domains.library.domain.LibraryFilter;
+import com.storix.domain.domains.library.domain.LibrarySortType;
+import com.storix.domain.domains.library.dto.LibraryCounts;
 import com.storix.domain.domains.library.dto.StandardLibraryWorksInfo;
 import com.storix.domain.domains.library.service.LibraryCountCacheHelper;
 import com.storix.domain.domains.library.service.LibraryService;
@@ -33,6 +37,7 @@ public class OtherProfileUseCase {
     private final GenreScoreQueryService genreScoreQueryService;
     private final LibraryService libraryService;
     private final LibraryCountCacheHelper libraryCountCacheHelper;
+    private final ReadingThreadStatsReadHelper readingThreadStatsReadHelper;
 
     public CustomResponse<OtherUserProfileInfo> getProfile(Long viewerId, Long targetUserId) {
 
@@ -79,22 +84,23 @@ public class OtherProfileUseCase {
         return CustomResponse.onSuccess(SuccessCode.PROFILE_FAVORITE_HASHTAGS_LOAD_SUCCESS, result);
     }
 
-    public CustomResponse<OtherUserLibraryResponse> getLibrary(Long viewerId, Long targetUserId, Pageable pageable) {
+    public CustomResponse<OtherUserLibraryResponse> getLibrary(Long viewerId, Long targetUserId,
+                                                               LibraryFilter filter, LibrarySortType sort, Pageable pageable) {
 
         if (!otherProfileService.isLibraryPublic(viewerId, targetUserId)) {
             return CustomResponse.onSuccess(SuccessCode.PROFILE_OTHER_USER_LIBRARY_LOAD_SUCCESS,
                     OtherUserLibraryResponse.ofPrivate(pageable));
         }
 
-        Integer totalReviewCount = libraryCountCacheHelper.findReviewCount(targetUserId);
-        if (totalReviewCount == null) {
-            totalReviewCount = libraryService.getTotalReviewCount(targetUserId);
-            libraryCountCacheHelper.saveReviewCount(targetUserId, totalReviewCount);
+        LibraryCounts counts = libraryCountCacheHelper.findCounts(targetUserId);
+        if (counts == null) {
+            counts = libraryService.getCounts(targetUserId);
+            libraryCountCacheHelper.saveCounts(targetUserId, counts);
         }
-        Slice<StandardLibraryWorksInfo> reviewedWorksInfos =
-                libraryService.getReviewedWorksInfo(targetUserId, viewerId, pageable);
+        Slice<StandardLibraryWorksInfo> works = readingThreadStatsReadHelper.fillStats(
+                libraryService.getLibraryWorksInfo(targetUserId, viewerId, filter, sort, pageable));
 
         return CustomResponse.onSuccess(SuccessCode.PROFILE_OTHER_USER_LIBRARY_LOAD_SUCCESS,
-                OtherUserLibraryResponse.ofPublic(totalReviewCount, reviewedWorksInfos));
+                OtherUserLibraryResponse.ofPublic(counts, works));
     }
 }

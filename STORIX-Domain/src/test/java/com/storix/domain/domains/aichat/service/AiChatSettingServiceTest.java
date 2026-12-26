@@ -59,7 +59,7 @@ class AiChatSettingServiceTest {
         given(aiChatSettingAdaptor.findForUpdateOrCreate(1L)).willReturn(AiChatSetting.defaultOf(1L));
         given(aiChatAdaptor.findOrCreate(1L)).willReturn(chat());
 
-        AiChatSettingInfo saved = aiChatSettingService.save(1L, false, Set.of(WorksType.WEBTOON), 1, LINES);
+        AiChatSettingInfo saved = aiChatSettingService.save(1L, false, Set.of(WorksType.WEBTOON), 1, 15L, LINES);
 
         ArgumentCaptor<AiChatMessage> captor = ArgumentCaptor.forClass(AiChatMessage.class);
         verify(aiChatMessageAdaptor, times(2)).save(captor.capture());
@@ -70,16 +70,17 @@ class AiChatSettingServiceTest {
                         org.assertj.core.groups.Tuple.tuple(10L, AiChatMessageRole.USER, AiChatMessageType.ONBOARDING, "웹툰"));
         assertThat(saved.hasSeenOnboarding(1)).isTrue();
         assertThat(saved.worksTypes()).containsExactly(WorksType.WEBTOON);
+        assertThat(saved.preferredWorksId()).isEqualTo(15L);
     }
 
     @Test
     @DisplayName("이미 본 버전으로 다시 보내면 설정만 바꾸고 기록은 다시 남기지 않는다")
     void repeatedOnboardingDoesNotDuplicate() {
         AiChatSetting setting = AiChatSetting.defaultOf(1L);
-        setting.completeOnboarding(1);
+        setting.completeOnboarding(1, null);
         given(aiChatSettingAdaptor.findForUpdateOrCreate(1L)).willReturn(setting);
 
-        aiChatSettingService.save(1L, true, Set.of(), 1, LINES);
+        aiChatSettingService.save(1L, true, Set.of(), 1, null, LINES);
 
         verify(aiChatMessageAdaptor, never()).save(any());
         verify(aiChatAdaptor, never()).findOrCreate(any());
@@ -91,7 +92,7 @@ class AiChatSettingServiceTest {
     void settingScreenSaveHasNoTranscript() {
         given(aiChatSettingAdaptor.findForUpdateOrCreate(1L)).willReturn(AiChatSetting.defaultOf(1L));
 
-        AiChatSettingInfo saved = aiChatSettingService.save(1L, false, Set.of(WorksType.BOOK), null, LINES);
+        AiChatSettingInfo saved = aiChatSettingService.save(1L, false, Set.of(WorksType.BOOK), null, null, LINES);
 
         verify(aiChatMessageAdaptor, never()).save(any());
         assertThat(saved.hasSeenOnboarding(1)).isFalse();

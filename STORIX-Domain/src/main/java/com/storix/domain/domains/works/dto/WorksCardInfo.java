@@ -14,6 +14,7 @@ import java.util.Objects;
 public record WorksCardInfo(
         Long worksId,
         String worksName,
+        String artistName,
         String thumbnailUrl,
         WorksType worksType,
         Genre genre,
@@ -26,7 +27,7 @@ public record WorksCardInfo(
                 .filter(Objects::nonNull)
                 .sorted()
                 .toList();
-        return new WorksCardInfo(works.getId(), works.getWorksName(), works.getThumbnailUrl(),
+        return new WorksCardInfo(works.getId(), works.getWorksName(), works.getArtistName(), works.getThumbnailUrl(),
                 works.getWorksType(), works.getGenre(), platforms,
                 works.getAgeClassification() == AgeClassification.AGE_18);
     }

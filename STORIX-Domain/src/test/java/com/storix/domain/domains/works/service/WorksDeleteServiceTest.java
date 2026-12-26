@@ -1,5 +1,6 @@
 package com.storix.domain.domains.works.service;
 
+import com.storix.domain.domains.readingthread.adaptor.ReadingThreadAdaptor;
 import com.storix.domain.domains.favorite.adaptor.FavoriteWorksAdaptor;
 import com.storix.domain.domains.genrescore.adaptor.GenreScoreAdaptor;
 import com.storix.domain.domains.plus.adaptor.BoardAdaptor;
@@ -44,6 +45,7 @@ class WorksDeleteServiceTest {
     @Mock private GenreScoreAdaptor genreScoreAdaptor;
     @Mock private ExplorationAdaptor explorationAdaptor;
     @Mock private ReviewAdaptor reviewAdaptor;
+    @Mock private ReadingThreadAdaptor readingThreadAdaptor;
     @Mock private BoardAdaptor boardAdaptor;
     @Mock private TopicRoomAdaptor topicRoomAdaptor;
     @InjectMocks private WorksDeleteService worksDeleteService;

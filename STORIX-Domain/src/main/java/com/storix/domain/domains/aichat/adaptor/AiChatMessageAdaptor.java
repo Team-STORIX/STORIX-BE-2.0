@@ -2,7 +2,9 @@ package com.storix.domain.domains.aichat.adaptor;
 
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.aichat.domain.AiChatMessage;
+import com.storix.domain.domains.aichat.domain.AiChatMessageRole;
 import com.storix.domain.domains.aichat.domain.AiChatMessageType;
+import com.storix.domain.domains.aichat.exception.AiChatAnswerNotFoundException;
 import com.storix.domain.domains.aichat.repository.AiChatMessageRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
@@ -32,6 +34,15 @@ public class AiChatMessageAdaptor {
     public List<AiChatMessage> findContext(Long chatId, Long beforeId, int limit) {
         return aiChatMessageRepository.findContext(chatId, beforeId, AiChatMessageType.TEXT,
                 AiChatAnswerStatus.ERROR, Limit.of(limit));
+    }
+
+    // 이 대화방 챗봇 답변만. 나머지는 없는 것으로 봄
+    public AiChatMessage findAnswer(Long chatId, Long messageId) {
+        return aiChatMessageRepository.findById(messageId)
+                .filter(message -> message.getChatId().equals(chatId)
+                        && message.getRole() == AiChatMessageRole.CHATBOT
+                        && message.getType() == AiChatMessageType.TEXT)
+                .orElseThrow(() -> AiChatAnswerNotFoundException.EXCEPTION);
     }
 
     public int deleteAllByChatId(Long chatId) {

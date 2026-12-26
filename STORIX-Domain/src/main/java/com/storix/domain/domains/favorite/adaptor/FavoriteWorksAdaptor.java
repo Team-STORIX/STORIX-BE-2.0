@@ -8,6 +8,7 @@ import com.storix.domain.domains.favorite.exception.InvalidFavoriteWorksRequestE
 import com.storix.domain.domains.works.dto.WorksMoveCount;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -66,6 +67,10 @@ public class FavoriteWorksAdaptor {
     // 관심 작품 리스트 조회
     public Slice<Long> findSliceFavoriteWorksId(Long userId, Pageable pageable) {
         return favoriteWorksRepository.findWorksIdsByUserId(userId, pageable);
+    }
+
+    public List<Long> findRecentFavoriteWorksIds(Long userId, int limit) {
+        return favoriteWorksRepository.findRecentWorksIdsByUserId(userId, PageRequest.of(0, limit));
     }
 
     public List<Long> findAllFavoriteWorksIdsByUserId(Long userId) {

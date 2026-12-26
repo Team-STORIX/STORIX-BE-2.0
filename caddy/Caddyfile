@@ -55,14 +55,9 @@ import /etc/caddy/upstream.caddy
 	}
 }
 
-# 모니터링 서버의 Prometheus 가 이 포트를 긁는다. /batch/* 는 batch 컨테이너 지표로 보낸다
+# 배포가 Caddy 를 거쳐 새 app 의 actuator 를 확인하는 입구. 호스트의 127.0.0.1 에만 열린다
 :9100 {
-	handle_path /batch/* {
-		reverse_proxy storix-batch:9101
-	}
-	handle {
-		reverse_proxy {
-			import metrics_upstream
-		}
+	reverse_proxy {
+		import metrics_upstream
 	}
 }
