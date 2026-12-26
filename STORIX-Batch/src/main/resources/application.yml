@@ -36,3 +36,12 @@ firebase:
 
 portone:
   api-secret: ${PORTONE_API_SECRET}
+
+internal:
+  ai-token: ${STORIX_AI_INTERNAL_TOKEN}
+
+ai:
+  server:
+    base-url: http://storix-ai:8090
+  index:
+    enabled: false
