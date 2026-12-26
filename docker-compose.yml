@@ -32,7 +32,8 @@ services:
       - "443:443"
       - "443:443/udp"
       - "8080:8080"
-      - "9100:9100"
+      # 배포 헬스체크만 쓴다. 밖에는 열지 않는다
+      - "127.0.0.1:9100:9100"
     volumes:
       # 파일 하나만 마운트하면 upstream.caddy 를 바꿔도 컨테이너가 옛 파일을 본다
       - ./caddy:/etc/caddy:ro
@@ -150,11 +151,8 @@ services:
     container_name: storix-alloy
     restart: unless-stopped
     environment:
-      - MONITORING_HOST=${MONITORING_HOST}
       - ENV=${ENV}
       - INSTANCE_ID=${INSTANCE_ID}
-      - LOKI_USER=${LOKI_USER}
-      - LOKI_PASSWORD=${LOKI_PASSWORD}
       - GRAFANA_CLOUD_PROM_URL=${GRAFANA_CLOUD_PROM_URL}
       - GRAFANA_CLOUD_PROM_USER=${GRAFANA_CLOUD_PROM_USER}
       - GRAFANA_CLOUD_LOKI_URL=${GRAFANA_CLOUD_LOKI_URL}
@@ -174,6 +172,24 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - alloy-data:/var/lib/alloy/data
     mem_limit: 128m
+    networks:
+      - storix-net
+
+  # Grafana Cloud 지표를 매일 S3 에 쌓는다. prod 에서만 deploy.sh 가 metrics-backup 프로필로 띄운다
+  metrics-backup:
+    image: python:3.12-alpine
+    container_name: storix-metrics-backup
+    profiles: [metrics-backup]
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Seoul
+      - PROM_URL=${GRAFANA_CLOUD_PROM_QUERY_URL}
+      - PROM_USER=${GRAFANA_CLOUD_PROM_USER}
+      - PROM_TOKEN=${GRAFANA_CLOUD_PROM_READ_TOKEN}
+    volumes:
+      - ./metrics-backup.py:/app/backup.py:ro
+    command: ["sh", "-c", "pip install --no-cache-dir --quiet --root-user-action=ignore boto3 && exec python -u /app/backup.py"]
+    mem_limit: 256m
     networks:
       - storix-net
 
