@@ -1,10 +1,13 @@
 package com.storix.infrastructure.external.aichat.dto;
 
+import java.util.List;
 import java.util.Set;
 
 public record AiServerErrorEvent(
         String code,
-        String message
+        String message,
+        // 오류 전까지 끝난 모델 호출 사용량. 끊긴 호출은 빠짐
+        List<AiServerUsage> usage
 ) {
     public static final String TIMEOUT = "TIMEOUT";
     public static final String INTERNAL = "INTERNAL";

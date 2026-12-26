@@ -103,6 +103,10 @@ services:
       - STORIX_AI_INTERNAL_TOKEN=${STORIX_AI_INTERNAL_TOKEN}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - STORIX_AI_SPRING_BASE_URL=http://storix-caddy:8081
+      # AI 전용 계정. works_ai* 읽기만 (deploy/es-users.sh)
+      - STORIX_AI_ES_URL=http://storix-elasticsearch:9200
+      - STORIX_AI_ES_USER=storix_ai
+      - STORIX_AI_ES_PASSWORD=${ES_AI_PASSWORD}
       - TZ=Asia/Seoul
     mem_limit: 256m
     networks:

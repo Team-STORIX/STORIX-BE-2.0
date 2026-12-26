@@ -6,9 +6,12 @@ import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.TaskDecorator;
+import org.springframework.core.task.support.CompositeTaskDecorator;
+import org.springframework.core.task.support.ContextPropagatingTaskDecorator;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 
@@ -31,9 +34,9 @@ public class AsyncConfig {
         meterRegistry.counter(METRIC_REJECTED, TAG_EXECUTOR, executor).increment();
     }
 
-    // 제출 스레드의 MDC(상관키 등)를 워커 스레드로 복사 - @Async 경계에서 로그 상관키 유지
-    private static TaskDecorator mdcTaskDecorator() {
-        return runnable -> {
+    // 워커 스레드로 트레이스 문맥 · MDC 전달. 트레이스는 Micrometer, userId 같은 나머지 MDC 는 직접 복사
+    private static TaskDecorator contextTaskDecorator() {
+        TaskDecorator mdcCopy = runnable -> {
             Map<String, String> submitted = MDC.getCopyOfContextMap();
             return () -> {
                 Map<String, String> previous = MDC.getCopyOfContextMap();
@@ -53,6 +56,7 @@ public class AsyncConfig {
                 }
             };
         };
+        return new CompositeTaskDecorator(List.of(new ContextPropagatingTaskDecorator(), mdcCopy));
     }
 
     @Bean(name = "logThreadPool")
@@ -65,7 +69,7 @@ public class AsyncConfig {
         executor.setQueueCapacity(100);
 
         executor.setThreadNamePrefix("Log-Thread-");
-        executor.setTaskDecorator(mdcTaskDecorator());
+        executor.setTaskDecorator(contextTaskDecorator());
 
         executor.initialize();
         return executor;
@@ -78,7 +82,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(10);
         executor.setQueueCapacity(500);
         executor.setThreadNamePrefix("ChatAsync-");
-        executor.setTaskDecorator(mdcTaskDecorator());
+        executor.setTaskDecorator(contextTaskDecorator());
 
         // 버리면 토픽룸 최신 메시지가 안 바뀌고 푸시 이벤트도 안 나간다
         executor.setRejectedExecutionHandler((r, exec) -> {
@@ -100,7 +104,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(5);
         executor.setQueueCapacity(10);
         executor.setThreadNamePrefix("SlackAsync-");
-        executor.setTaskDecorator(mdcTaskDecorator());
+        executor.setTaskDecorator(contextTaskDecorator());
         executor.initialize();
         return executor;
     }
@@ -112,7 +116,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(8);
         executor.setQueueCapacity(50);
         executor.setThreadNamePrefix("AiChatStream-");
-        executor.setTaskDecorator(mdcTaskDecorator());
+        executor.setTaskDecorator(contextTaskDecorator());
         executor.initialize();
         return executor;
     }
@@ -124,7 +128,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(5);
         executor.setQueueCapacity(200);
         executor.setThreadNamePrefix("S3Cleanup-");
-        executor.setTaskDecorator(mdcTaskDecorator());
+        executor.setTaskDecorator(contextTaskDecorator());
 
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(30);
@@ -144,7 +148,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(16);
         executor.setQueueCapacity(1000);
         executor.setThreadNamePrefix("NotificationConsumer-");
-        executor.setTaskDecorator(mdcTaskDecorator()); // MDC 전파
+        executor.setTaskDecorator(contextTaskDecorator()); // MDC 전파
         
         executor.setRejectedExecutionHandler((r, exec) -> {
             recordRejected("notificationConsumer");
@@ -165,7 +169,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(16);
         executor.setQueueCapacity(500);
         executor.setThreadNamePrefix("TopicRoomPush-");
-        executor.setTaskDecorator(mdcTaskDecorator()); // MDC 전파
+        executor.setTaskDecorator(contextTaskDecorator()); // MDC 전파
 
         // 버려도 앵커가 안 옮겨져 sweep 이 줍긴 하지만 그만큼 발송이 밀린다
         executor.setRejectedExecutionHandler((r, exec) -> {
@@ -187,7 +191,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(50);
         executor.setThreadNamePrefix("AdminNotificationProducer-");
-        executor.setTaskDecorator(mdcTaskDecorator()); // MDC 전파
+        executor.setTaskDecorator(contextTaskDecorator()); // MDC 전파
 
         executor.setRejectedExecutionHandler((r, exec) -> {
             recordRejected("adminNotificationProducer");
@@ -208,7 +212,7 @@ public class AsyncConfig {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(100);
         executor.setThreadNamePrefix("AdminNotificationConsumer-");
-        executor.setTaskDecorator(mdcTaskDecorator()); // MDC 전파
+        executor.setTaskDecorator(contextTaskDecorator()); // MDC 전파
 
         executor.setRejectedExecutionHandler((r, exec) -> {
             recordRejected("adminNotificationConsumer");

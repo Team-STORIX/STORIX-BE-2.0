@@ -8,7 +8,7 @@ public record AiChatMessageRequest(
 
         @NotBlank
         @Size(max = 500)
-        @Schema(description = "질문", example = "계약결혼 로판 중에 완결된 거")
+        @Schema(description = "질문", example = "계약결혼 로판 웹툰 추천해 줘")
         String question
 ) {
 }

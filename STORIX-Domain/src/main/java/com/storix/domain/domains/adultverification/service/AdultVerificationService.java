@@ -5,6 +5,7 @@ import com.storix.domain.domains.adultverification.adaptor.AdultVerificationAdap
 import com.storix.domain.domains.adultverification.domain.AdultAgePolicy;
 import com.storix.domain.domains.adultverification.domain.AdultVerification;
 import com.storix.domain.domains.adultverification.domain.AdultVerificationPolicy;
+import com.storix.domain.domains.adultverification.domain.AdultVerificationState;
 import com.storix.domain.domains.adultverification.dto.AdultVerificationStatusInfo;
 import com.storix.domain.domains.adultverification.dto.AdultVerificationTicket;
 import com.storix.domain.domains.adultverification.dto.IdentityVerificationResult;
@@ -32,6 +33,7 @@ import java.util.UUID;
 public class AdultVerificationService {
 
     private static final String IDENTITY_VERIFICATION_ID_PREFIX = "identity-verification-";
+    private static final String TESTER_IDENTITY_VERIFICATION_ID_PREFIX = "tester-";
 
     private final AdultVerificationAdaptor adultVerificationAdaptor;
     private final UserAdaptor userAdaptor;
@@ -198,13 +200,33 @@ public class AdultVerificationService {
         return adultVerificationAdaptor.expireOverdue(LocalDate.now());
     }
 
+    // 테스트 전용. 포트원 없이 인증 완료 이력을 만든다. 이미 유효하면 그대로 둔다
+    @Transactional
+    public AdultVerificationStatusInfo verifyForTester(Long userId) {
+        userAdaptor.findUserByIdForUpdate(userId);
+
+        AdultVerificationStatusInfo current = getStatus(userId);
+        if (current.state() == AdultVerificationState.VERIFIED) {
+            return current;
+        }
+
+        LocalDateTime verifiedAt = LocalDateTime.now();
+        LocalDate expiresAt = AdultVerificationPolicy.expiresOn(verifiedAt);
+        AdultVerification verification =
+                AdultVerification.from(userId, TESTER_IDENTITY_VERIFICATION_ID_PREFIX + UUID.randomUUID());
+        verification.verify(verifiedAt, expiresAt, null);
+        adultVerificationAdaptor.save(verification);
+
+        log.warn(">>> [AdultVerification] 테스터 인증 완료 처리 userId={} expiresAt={}", userId, expiresAt);
+        return AdultVerificationStatusInfo.verified(verifiedAt, expiresAt);
+    }
+
     // 테스트 전용. 재인증을 반복하려면 이력이 남아 있으면 안 된다
     @Transactional
-    public int deleteHistory(Long targetUserId, Long requesterId) {
-        int deleted = adultVerificationAdaptor.deleteAllByUserId(targetUserId);
+    public int deleteHistory(Long userId) {
+        int deleted = adultVerificationAdaptor.deleteAllByUserId(userId);
 
-        log.warn(">>> [AdultVerification] 테스트 이력 삭제 targetUserId={} deleted={} requesterId={}",
-                targetUserId, deleted, requesterId);
+        log.warn(">>> [AdultVerification] 테스트 이력 삭제 userId={} deleted={}", userId, deleted);
         return deleted;
     }
 }

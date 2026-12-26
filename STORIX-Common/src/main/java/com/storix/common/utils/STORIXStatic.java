@@ -83,14 +83,22 @@ public class STORIXStatic {
         public static final int RETENTION_DAYS = 0;
     }
 
+    // 요청 로그 · 트레이스 제외 경로. 주기 호출이라 추적 가치 없음
+    public static final List<String> UNTRACED_URI_PREFIXES = List.of(
+            "/actuator",
+            "/swagger-ui",
+            "/v3/api-docs",
+            "/favicon.ico"
+    );
+
     // MDC 로그 상관키
     public static class Mdc {
         public static final String TRACE_ID = "traceId";
+        public static final String TRACE_ID_HEADER = "X-Trace-Id";
         public static final String USER_ID = "userId";
         public static final String ENDPOINT = "endpoint";
         public static final String HTTP_METHOD = "httpMethod";
         public static final String ROLE = "role";
-        public static final String ALB_TRACE_ID = "albTraceId";
         public static final String RECIPIENT_USER_ID = "recipientUserId";
         public static final String ADMIN_NOTIFICATION_ID = "adminNotificationId";
     }

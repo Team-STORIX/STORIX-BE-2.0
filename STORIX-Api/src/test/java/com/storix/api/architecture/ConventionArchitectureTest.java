@@ -1,6 +1,10 @@
 package com.storix.api.architecture;
 
 import com.storix.common.annotation.UseCase;
+import com.storix.common.exception.STORIXCookieException;
+import com.storix.common.exception.STORIXSingletonException;
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -9,9 +13,11 @@ import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
@@ -89,6 +95,16 @@ class ConventionArchitectureTest {
     }
 
     @Test
+    @DisplayName("싱글톤 예외(EXCEPTION 상수)는 STORIXSingletonException 을 상속해 스택을 남기지 않는다")
+    void singletonExceptionHasNoStackTrace() {
+        ArchRule rule = classes().that(DescribedPredicate.<JavaClass>describe("EXCEPTION 상수를 가진 예외",
+                        c -> c.isAssignableTo(RuntimeException.class) && c.tryGetField("EXCEPTION").isPresent()))
+                .should().beAssignableTo(STORIXSingletonException.class)
+                .orShould().beAssignableTo(STORIXCookieException.class);
+        rule.check(classes);
+    }
+
+    @Test
     @DisplayName("UseCase 에 @Transactional 을 달지 않는다. 트랜잭션은 Service 에서")
     void useCaseIsNotTransactional() {
         ArchRule classRule = noClasses().that().areAnnotatedWith(UseCase.class)
@@ -112,6 +128,15 @@ class ConventionArchitectureTest {
     void privateMethodIsNotTransactional() {
         ArchRule rule = noMethods().that().arePrivate()
                 .should().beAnnotatedWith(Transactional.class);
+        rule.check(classes);
+    }
+
+    @Test
+    @DisplayName("Api 모듈에 이벤트 리스너를 두지 않는다. 도메인 이벤트는 Domain · Infrastructure, 앱 기동 작업은 Batch 에")
+    void apiHasNoEventListener() {
+        ArchRule rule = noMethods().that().areDeclaredInClassesThat().resideInAPackage("com.storix.api..")
+                .should().beAnnotatedWith(EventListener.class)
+                .orShould().beAnnotatedWith(TransactionalEventListener.class);
         rule.check(classes);
     }
 }

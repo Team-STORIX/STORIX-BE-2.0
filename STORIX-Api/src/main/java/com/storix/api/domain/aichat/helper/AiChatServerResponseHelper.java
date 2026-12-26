@@ -1,9 +1,13 @@
 package com.storix.api.domain.aichat.helper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.storix.api.domain.aichat.controller.dto.AiChatDoneDebug;
+import com.storix.api.domain.aichat.controller.dto.AiChatErrorDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatMatchedClue;
 import com.storix.api.domain.aichat.controller.dto.AiChatQuestion;
 import com.storix.api.domain.aichat.controller.dto.AiChatRawWork;
+import com.storix.api.domain.aichat.controller.dto.AiChatUsage;
+import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
 import com.storix.domain.domains.library.service.LibraryService;
@@ -144,44 +148,64 @@ public class AiChatServerResponseHelper implements AiChatResponder {
                                         .map(clue -> new AiChatMatchedClue(clue.text(), clue.source()))
                                         .toList()
                         ))
-                        .toList(), works.pipelineVersion());
+                        .toList(), works.pipelineVersion(),
+                        new AiChatWorksDebug(works.candidateWorkIds() == null ? List.of() : works.candidateWorkIds(),
+                                works.rawRecommendedWorkIds()));
                 return false;
             }
             case "done" -> {
                 AiServerDoneEvent done = objectMapper.readValue(data, AiServerDoneEvent.class);
-                for (AiServerUsage usage : done.usage() == null ? List.<AiServerUsage>of() : done.usage()) {
-                    log.atInfo()
-                            .addKeyValue("messageId", question.messageId())
-                            .addKeyValue("model", usage.model())
-                            .addKeyValue("inputTokens", usage.inputTokens())
-                            .addKeyValue("outputTokens", usage.outputTokens())
-                            .addKeyValue("cacheReadTokens", usage.cacheReadTokens())
-                            .addKeyValue("elapsedMs", done.elapsedMs())
-                            .log(">>> [AiChat] AI 답변 사용량");
-                    aiChatMetricsHelper.recordUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
-                            usage.cacheReadTokens());
-                }
-                done.answerStatus().ifPresentOrElse(sink::done, () -> {
+                recordUsage(question, done.usage(), "done", done.elapsedMs());
+                List<AiChatUsage> usage = toAppUsage(done.usage());
+                done.answerStatus().ifPresentOrElse(status -> sink.done(status, new AiChatDoneDebug(done.elapsedMs(), usage)), () -> {
                     log.atError()
                             .addKeyValue("messageId", question.messageId())
                             .addKeyValue("status", done.status())
                             .log(">>> [AiChat] AI 서버가 모르는 결과 상태를 보냄");
-                    sink.error(AiServerErrorEvent.INTERNAL, AiServerErrorEvent.appMessage(AiServerErrorEvent.INTERNAL));
+                    sink.error(AiServerErrorEvent.INTERNAL, AiServerErrorEvent.appMessage(AiServerErrorEvent.INTERNAL),
+                            new AiChatErrorDebug(usage));
                 });
                 return true;
             }
             case "error" -> {
                 AiServerErrorEvent error = objectMapper.readValue(data, AiServerErrorEvent.class);
+                recordUsage(question, error.usage(), "error", null);
                 log.atWarn()
                         .addKeyValue("messageId", question.messageId())
                         .addKeyValue("code", error.code())
                         .log(">>> [AiChat] AI 서버 오류 응답");
-                sink.error(error.appCode(), AiServerErrorEvent.appMessage(error.appCode()));
+                sink.error(error.appCode(), AiServerErrorEvent.appMessage(error.appCode()),
+                        new AiChatErrorDebug(toAppUsage(error.usage())));
                 return true;
             }
             default -> {
                 return false;
             }
+        }
+    }
+
+    private List<AiChatUsage> toAppUsage(List<AiServerUsage> usages) {
+        return (usages == null ? List.<AiServerUsage>of() : usages).stream()
+                .map(usage -> new AiChatUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
+                        usage.cacheReadTokens(), usage.cacheWriteTokens()))
+                .toList();
+    }
+
+    // done · error 사용량. 오류로 끝난 질문의 앞단 모델 비용까지. elapsedMs 는 done 만
+    private void recordUsage(AiChatQuestion question, List<AiServerUsage> usages, String event, Long elapsedMs) {
+        for (AiServerUsage usage : usages == null ? List.<AiServerUsage>of() : usages) {
+            log.atInfo()
+                    .addKeyValue("messageId", question.messageId())
+                    .addKeyValue("event", event)
+                    .addKeyValue("model", usage.model())
+                    .addKeyValue("inputTokens", usage.inputTokens())
+                    .addKeyValue("outputTokens", usage.outputTokens())
+                    .addKeyValue("cacheReadTokens", usage.cacheReadTokens())
+                    .addKeyValue("cacheWriteTokens", usage.cacheWriteTokens())
+                    .addKeyValue("elapsedMs", elapsedMs)
+                    .log(">>> [AiChat] AI 답변 사용량");
+            aiChatMetricsHelper.recordUsage(usage.model(), usage.inputTokens(), usage.outputTokens(),
+                    usage.cacheReadTokens(), usage.cacheWriteTokens());
         }
     }
 }

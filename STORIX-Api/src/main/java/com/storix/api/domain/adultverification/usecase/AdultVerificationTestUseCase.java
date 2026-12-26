@@ -1,5 +1,6 @@
 package com.storix.api.domain.adultverification.usecase;
 
+import com.storix.api.domain.adultverification.controller.dto.AdultVerificationStatusResponse;
 import com.storix.common.annotation.UseCase;
 import com.storix.common.code.SuccessCode;
 import com.storix.common.payload.CustomResponse;
@@ -14,8 +15,14 @@ public class AdultVerificationTestUseCase {
 
     private final AdultVerificationService adultVerificationService;
 
-    public CustomResponse<Integer> deleteHistory(Long targetUserId, Long requesterId) {
-        int deleted = adultVerificationService.deleteHistory(targetUserId, requesterId);
+    public CustomResponse<AdultVerificationStatusResponse> verify(Long userId) {
+        return CustomResponse.onSuccess(
+                SuccessCode.ADULT_VERIFICATION_CONFIRM_SUCCESS,
+                AdultVerificationStatusResponse.of(userId, adultVerificationService.verifyForTester(userId)));
+    }
+
+    public CustomResponse<Integer> deleteHistory(Long userId) {
+        int deleted = adultVerificationService.deleteHistory(userId);
 
         return CustomResponse.onSuccess(SuccessCode.ADULT_VERIFICATION_RESET_SUCCESS, deleted);
     }

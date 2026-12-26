@@ -7,6 +7,7 @@
 # storix_app      앱 · batch. works-* · feeds-* 인덱스만
 # kibana_system   로컬 Kibana 가 ES 에 붙을 때
 # storix_reader   사람이 Kibana 로 볼 때. 읽기만
+# storix_ai       AI 서버. works_ai* 읽기만
 # 비밀번호는 화면에 찍지 않는다.
 set -eu
 cd "$(dirname "$0")"
@@ -17,6 +18,7 @@ APP_USER=$(val SPRING_ELASTICSEARCH_USERNAME)
 APP_PASSWORD=$(val SPRING_ELASTICSEARCH_PASSWORD)
 KIBANA_PASSWORD=$(val ES_KIBANA_SYSTEM_PASSWORD)
 READER_PASSWORD=$(val ES_READER_PASSWORD)
+AI_PASSWORD=$(val ES_AI_PASSWORD)
 ES=${ES_URL:-http://127.0.0.1:9200}
 
 log() { echo "[es-users] $*"; }
@@ -53,4 +55,10 @@ es PUT /_security/role/storix_reader '{
 }'
 es PUT /_security/user/storix_reader "{\"password\": \"$READER_PASSWORD\", \"roles\": [\"storix_reader\", \"kibana_admin\"]}"
 
-log "계정 · 권한을 맞췄다 ($APP_USER · kibana_system · storix_reader)"
+es PUT /_security/role/storix_ai '{
+  "cluster": ["monitor"],
+  "indices": [{"names": ["works_ai*"], "privileges": ["read", "view_index_metadata"]}]
+}'
+es PUT /_security/user/storix_ai "{\"password\": \"$AI_PASSWORD\", \"roles\": [\"storix_ai\"]}"
+
+log "계정 · 권한을 맞췄다 ($APP_USER · kibana_system · storix_reader · storix_ai)"

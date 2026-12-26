@@ -74,7 +74,7 @@ public class AdultVerification extends BaseTimeEntity {
 
 
     /** 비즈니스 메서드 */
-    // 확정은 조건부 UPDATE 로 한다. 이 메서드는 테스트 픽스처용
+    // 확정은 조건부 UPDATE 로 한다. 이 메서드는 테스트 픽스처 · 테스터 인증 처리용
     public void verify(LocalDateTime verifiedAt, LocalDate expiresAt, String providerTransactionId) {
         this.status = AdultVerificationStatus.VERIFIED;
         this.verifiedAt = verifiedAt;

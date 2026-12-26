@@ -27,7 +27,9 @@ spring:
 
 logging:
   pattern:
-    level: "%5p [trace:%X{traceId:-}]"
+    level: "%5p [trace:%X{traceId:-} span:%X{spanId:-}]"
+    # 트레이싱이 붙으면 Spring 이 traceId 를 한 번 더 찍는다. 위 level 패턴과 겹쳐 끈다
+    correlation: ""
 
 management:
   server:
@@ -40,6 +42,17 @@ management:
     distribution:
       percentiles-histogram:
         http.server.requests: true
+  # traceId 는 항상 만들고, 내보내기는 management.otlp.tracing.endpoint 를 둔 프로필만 한다
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    resource-attributes:
+      service.name: storix-api
+  # Spring Security 가 요청마다 구간을 4개씩 더 만들어 끈다
+  observations:
+    enable:
+      spring.security: false
   # ES 가 죽어도 검색은 MySQL 로 돌기 때문에 앱 헬스체크에 넣지 않는다
   health:
     elasticsearch:
@@ -77,12 +90,18 @@ internal:
 
 ai:
   chat:
-    # 답변 만드는 쪽. mock 또는 server. 검색(AI-07)이 붙기 전까지 mock
+    # 답변 만드는 쪽. mock 또는 server. dev 는 server (application-dev.yml), prod 는 AI 서버가 없어 mock
     responder: mock
     # 사용자당 하루 질문 수 상한. 0 이면 끔 (MVP)
     daily-limit: 0
   server:
     base-url: http://storix-ai:8090
+
+# 쿼리 구간만 남긴다. 연결 획득 · 결과 읽기까지 남기면 쿼리 하나에 구간이 셋이 된다
+jdbc:
+  includes: QUERY
+  datasource-proxy:
+    include-parameter-values: false
 
 # false 는 local 프로필에서만 적용
 rate-limit:
