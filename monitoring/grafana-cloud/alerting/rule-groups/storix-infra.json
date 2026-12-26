@@ -12,7 +12,7 @@
         "severity": "critical"
       },
       "annotations": {
-        "summary": "{{ $labels.application }} 인스턴스가 스크랩되지 않습니다 (다운 또는 네트워크 단절).",
+        "summary": "{{ $labels.application }} 가 떠 있는 인스턴스 없이 2분 넘게 응답하지 않습니다. blue · green 중 하나만 살아 있으면 울리지 않습니다.",
         "runbook": "docker ps 로 app 컨테이너 상태, docker logs storix-alloy 로 수집 오류 확인"
       },
       "noDataState": "OK",
@@ -28,7 +28,7 @@
           "model": {
             "refId": "A",
             "instant": true,
-            "expr": "up{job=\"prometheus.scrape.apps\", env=\"prod\"}"
+            "expr": "max by (env, application) (up{job=\"prometheus.scrape.apps\", env=\"prod\"})"
           }
         },
         {
