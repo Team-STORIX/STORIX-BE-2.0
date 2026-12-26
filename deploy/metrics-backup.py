@@ -1,4 +1,5 @@
-"""Prometheus 지표를 하루 단위로 S3 에 쌓는다. Prometheus 는 15일만 보관해서 그 전 지표가 사라지기 때문이다.
+"""Grafana Cloud 지표를 하루 단위로 S3 에 쌓는다. Cloud 무료 플랜은 보관 기간이 짧아서 그 전 지표가 사라지기 때문이다.
+prod app 서버에서만 metrics-backup 컨테이너로 돈다. Cloud 에 dev · prod 지표가 같이 있어서 한 곳에서 둘 다 받는다.
 
 매일 04:30 KST 에 전날(KST 0시 ~ 24시) 지표를 1분 간격으로 꺼낸다. 켜질 때는 최근 13일 중 빠진 날을 채운다.
 버킷은 계정 번호로 정한다: storix-log-archive-<계정>. 경로는 metrics/prometheus/daily/YYYY/MM/DD/
@@ -6,21 +7,24 @@
   {"metric": {...라벨}, "values": [[초, "값"], ...]}
 같은 시계열이 시간마다 여러 줄로 나오니 읽을 때 라벨로 합친다. manifest.json 이 있으면 그날은 끝난 것이다.
 
-  PROM_URL      Prometheus 주소. 기본 http://prometheus:9090
+  PROM_URL      Cloud Prometheus 조회 주소. https://prometheus-...grafana.net/api/prom
+  PROM_USER     Cloud Prometheus 인스턴스 ID
+  PROM_TOKEN    metrics:read 권한이 있는 Cloud 토큰
   LOCAL_DIR     있으면 S3 대신 이 폴더에 쓴다 (로컬 시험용)
   RUN_ONCE      있으면 빠진 날만 채우고 끝낸다
 """
-import gzip, io, json, os, sys, time, urllib.parse, urllib.request
+import base64, gzip, io, json, os, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
-PROM = os.environ.get("PROM_URL", "http://prometheus:9090")
+PROM = os.environ["PROM_URL"]
+AUTH = "Basic " + base64.b64encode(f'{os.environ["PROM_USER"]}:{os.environ["PROM_TOKEN"]}'.encode()).decode()
 LOCAL_DIR = os.environ.get("LOCAL_DIR")
 STEP = 60
 CHUNK = 3600
 BACKFILL_DAYS = 13
 RUN_AT = (4, 30)
-# 조회 사이 쉬는 시간. 빠진 날을 몰아 채울 때 Prometheus(메모리 512MB)가 버거워 운영 지표 수집이 끊기지 않게 한다
+# 조회 사이 쉬는 시간. 빠진 날을 몰아 채울 때 Cloud 조회 한도에 걸리지 않게 한다
 PAUSE_SECONDS = 0.2
 
 
@@ -32,7 +36,8 @@ def prom(path, params):
     query = urllib.parse.urlencode(params)
     for attempt in range(5):
         try:
-            with urllib.request.urlopen(f"{PROM}{path}?{query}", timeout=120) as r:
+            request = urllib.request.Request(f"{PROM}{path}?{query}", headers={"Authorization": AUTH})
+            with urllib.request.urlopen(request, timeout=120) as r:
                 body = json.load(r)
             time.sleep(PAUSE_SECONDS)
             if body.get("status") == "success":

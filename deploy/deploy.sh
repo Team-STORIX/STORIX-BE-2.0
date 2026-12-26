@@ -184,6 +184,7 @@ fi
 OTHERS=$(docker compose config --services | grep -vx -e batch -e caddy)
 # shellcheck disable=SC2086
 docker compose up -d --no-deps $OTHERS
+[ "$DEPLOY_ENV" = prod ] && docker compose --profile metrics-backup up -d --no-deps metrics-backup
 sh es-users.sh
 
 schedule_batch
