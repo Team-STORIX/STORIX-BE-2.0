@@ -37,7 +37,8 @@ import /etc/caddy/upstream.caddy
 {$SITE_DOMAIN} {
 	import access_log
 	# AI 서버 전용 내부 API 는 밖에서 못 부른다. AI 서버는 아래 :8081 로 들어온다
-	handle /internal/ai/* {
+	@internalAi path /internal/v1/ai/* /internal/ai/*
+	handle @internalAi {
 		respond 404
 	}
 	handle {
