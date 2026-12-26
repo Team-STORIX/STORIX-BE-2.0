@@ -1,6 +1,5 @@
 package com.storix.api.domain.aichat.controller.dto;
 
-import com.storix.api.domain.aichat.stream.AiChatRawWork;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.aichat.domain.AiChatMessageRole;
 import com.storix.domain.domains.aichat.domain.AiChatMessageType;
@@ -26,10 +25,10 @@ public record AiChatMessageResponse(
         LocalDateTime createdAt
 ) {
     public static AiChatMessageResponse of(AiChatMessageInfo message, List<AiChatRawWork> works,
-                                           Map<Long, WorksCardInfo> cards) {
+                                           Map<Long, WorksCardInfo> cards, boolean adultVerified) {
         List<AiChatRecommendedWork> recommended = works.stream()
                 .filter(work -> cards.containsKey(work.workId()))
-                .map(work -> AiChatRecommendedWork.of(work, cards.get(work.workId())))
+                .map(work -> AiChatRecommendedWork.of(work, cards.get(work.workId()), adultVerified))
                 .toList();
         return new AiChatMessageResponse(message.messageId(), message.role(), message.type(), message.content(),
                 message.status(), recommended, message.createdAt());

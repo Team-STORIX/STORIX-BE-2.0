@@ -7,8 +7,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import com.storix.infrastructure.config.FeignClientConfig;
 import com.storix.infrastructure.config.SecurityConfig;
 import com.storix.infrastructure.global.ratelimit.RateLimitFilter;
+import com.storix.infrastructure.global.security.AiInternalTokenFilter;
 import com.storix.infrastructure.global.security.InternalApiKeyFilter;
 import com.storix.infrastructure.config.WebSocketConfig;
 import com.storix.infrastructure.external.chat.RedisSubscriber;
@@ -26,6 +28,8 @@ import java.util.TimeZone;
                 classes = {
                         SecurityConfig.class,
                         InternalApiKeyFilter.class,
+                        AiInternalTokenFilter.class,
+                        FeignClientConfig.class,
                         RateLimitFilter.class,
                         WebSocketConfig.class,
                         StompHandler.class,

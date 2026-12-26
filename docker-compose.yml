@@ -101,6 +101,8 @@ services:
     environment:
       - STORIX_AI_ENV=${ENV}
       - STORIX_AI_INTERNAL_TOKEN=${STORIX_AI_INTERNAL_TOKEN}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - STORIX_AI_SPRING_BASE_URL=http://storix-caddy:8081
       - TZ=Asia/Seoul
     mem_limit: 256m
     networks:
@@ -121,9 +123,13 @@ services:
     restart: unless-stopped
     environment:
       - discovery.type=single-node
-      - xpack.security.enabled=false
+      - xpack.security.enabled=true
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
       - TZ=Asia/Seoul
+    # SSM 포트포워딩으로만 붙는다. 서버 밖에는 안 열린다
+    ports:
+      - "127.0.0.1:9200:9200"
     volumes:
       - es-data:/usr/share/elasticsearch/data
     mem_limit: 1g
