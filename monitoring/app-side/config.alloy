@@ -58,7 +58,6 @@ loki.process "storix" {
   }
 
   forward_to = [
-    loki.write.monitoring.receiver,
     loki.write.grafana_cloud.receiver,
     otelcol.receiver.loki.archive.receiver,
   ]
@@ -105,18 +104,6 @@ otelcol.exporter.awss3 "archive" {
   }
 }
 
-loki.write "monitoring" {
-  endpoint {
-    url = "http://" + sys.env("MONITORING_HOST") + ":3100/loki/api/v1/push"
-
-    basic_auth {
-      username = sys.env("LOKI_USER")
-      password = sys.env("LOKI_PASSWORD")
-    }
-  }
-}
-
-
 prometheus.exporter.cadvisor "storix" {
   docker_host = "unix:///var/run/docker.sock"
 }
@@ -129,10 +116,7 @@ prometheus.scrape "infra" {
     prometheus.exporter.unix.storix.targets,
   )
   scrape_interval = "15s"
-  forward_to      = [
-    prometheus.remote_write.monitoring.receiver,
-    prometheus.remote_write.grafana_cloud.receiver,
-  ]
+  forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
 }
 
 // blue / green 중 떠 있는 쪽과 batch 를 서버 안에서 바로 긁는다. Caddy 9100 을 거치지 않는다
@@ -186,22 +170,6 @@ prometheus.scrape "apps" {
   metrics_path    = "/actuator/prometheus"
   scrape_interval = "15s"
   forward_to      = [prometheus.remote_write.grafana_cloud.receiver]
-}
-
-prometheus.remote_write "monitoring" {
-  external_labels = {
-    env         = sys.env("ENV"),
-    instance_id = sys.env("INSTANCE_ID"),
-  }
-
-  endpoint {
-    url = "http://" + sys.env("MONITORING_HOST") + ":9091/api/v1/write"
-
-    basic_auth {
-      username = sys.env("LOKI_USER")
-      password = sys.env("LOKI_PASSWORD")
-    }
-  }
 }
 
 prometheus.remote_write "grafana_cloud" {
