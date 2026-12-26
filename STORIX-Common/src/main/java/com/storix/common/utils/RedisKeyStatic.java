@@ -38,6 +38,7 @@ public final class RedisKeyStatic {
         public static final String RECENT_PREFIX = "search:recent:";
         public static final String WORKS_REINDEX_LOCK = "search:works:reindex:lock";
         public static final String FEEDS_REINDEX_LOCK = "search:feeds:reindex:lock";
+        public static final String WORKS_AI_INDEXED_IDS = "search:works:ai:indexed-ids";
 
         private Search() {
         }

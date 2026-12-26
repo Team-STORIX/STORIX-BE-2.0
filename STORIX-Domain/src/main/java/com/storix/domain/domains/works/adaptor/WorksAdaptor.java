@@ -105,6 +105,10 @@ public class WorksAdaptor {
                 .orElseThrow(() -> UnknownWorksException.EXCEPTION);
     }
 
+    public List<Long> findAllIds() {
+        return worksRepository.findAllIds();
+    }
+
     public List<Long> findAllIdsByKeyword(String keyword) {
         return worksRepository.findAllIdsByKeyword(keyword);
     }
