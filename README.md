@@ -146,7 +146,7 @@ STORIX-BE/
   ├── STORIX-Common/                  # 공통 응답 · 에러 코드 · 예외 · 어노테이션(@UseCase 등) · Redis 키
   │
   ├── deploy/                         # 서버 부팅 때 Parameter Store → .env 생성
-  ├── monitoring/                     # Prometheus · Loki · Grafana · nginx
+  ├── monitoring/                     # 서버 Alloy 설정 · Grafana Cloud 알림 규칙 · 대시보드
   └── .github/workflows/              # PR 테스트 · CI(이미지 빌드) · CD(dev · prod) · Release
 ```
 
