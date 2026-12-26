@@ -67,6 +67,18 @@ class WorksAiIndexEventListenerTest {
     }
 
     @Test
+    @DisplayName("모든 묶음이 200 이면 true, 하나라도 거절되면 false")
+    void reportWhetherAllSent() {
+        given(documentService.findDocuments(anyList())).willReturn(List.of());
+        given(client.indexWorks(any(), any()))
+                .willAnswer(invocation -> response(200, "{\"indexed\":0,\"deleted\":0,\"failedWorkIds\":[]}"))
+                .willAnswer(invocation -> response(404, "{}"));
+
+        assertThat(listener(true).index(List.of(1L), List.of())).isTrue();
+        assertThat(listener(true).index(List.of(1L), List.of())).isFalse();
+    }
+
+    @Test
     @DisplayName("503 이면 다시 보낸다")
     void retryOnUnavailable() {
         given(client.indexWorks(any(), any()))

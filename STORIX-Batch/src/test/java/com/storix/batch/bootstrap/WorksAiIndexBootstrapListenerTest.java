@@ -1,10 +1,11 @@
 package com.storix.batch.bootstrap;
 
-import com.storix.domain.domains.search.publisher.WorksAiIndexPublisher;
 import com.storix.domain.domains.search.service.WorksAiIndexSyncService;
+import com.storix.domain.domains.search.service.WorksIndexService;
 import com.storix.domain.domains.search.service.WorksAiIndexedIdsCacheHelper;
 import com.storix.domain.domains.works.service.WorksSyncPolicy;
 import com.storix.infrastructure.external.aichat.client.AiServerClient;
+import com.storix.infrastructure.external.aichat.listener.WorksAiIndexEventListener;
 import feign.Request;
 import feign.Response;
 import org.junit.jupiter.api.DisplayName;
@@ -29,10 +30,11 @@ class WorksAiIndexBootstrapListenerTest {
     private final AiServerClient client = mock(AiServerClient.class);
     private final WorksAiIndexSyncService syncService = mock(WorksAiIndexSyncService.class);
     private final WorksAiIndexedIdsCacheHelper cacheHelper = mock(WorksAiIndexedIdsCacheHelper.class);
-    private final WorksAiIndexPublisher publisher = mock(WorksAiIndexPublisher.class);
+    private final WorksAiIndexEventListener sender = mock(WorksAiIndexEventListener.class);
+    private final WorksIndexService worksIndexService = mock(WorksIndexService.class);
 
     private WorksAiIndexBootstrapListener listener(String profile, boolean enabled) {
-        return new WorksAiIndexBootstrapListener(client, syncService, cacheHelper, publisher,
+        return new WorksAiIndexBootstrapListener(client, syncService, cacheHelper, sender, worksIndexService,
                 new WorksSyncPolicy(profile), enabled);
     }
 
@@ -48,11 +50,25 @@ class WorksAiIndexBootstrapListenerTest {
         given(client.indexWorks(any(), any())).willReturn(response(200));
         given(syncService.findAllWorksIds()).willReturn(List.of(1L, 2L));
         given(cacheHelper.load()).willReturn(Set.of(2L, 9L));
+        given(sender.index(List.of(1L, 2L), List.of(9L))).willReturn(true);
 
         listener("dev", true).syncWhenAiReady();
 
-        verify(publisher).publish(List.of(1L, 2L), List.of(9L));
+        verify(sender).index(List.of(1L, 2L), List.of(9L));
         verify(cacheHelper).replace(List.of(1L, 2L));
+    }
+
+    @Test
+    @DisplayName("보내다 실패한 묶음이 있으면 지난 목록을 그대로 두어 다음 기동에 다시 지운다")
+    void keepPreviousIdsWhenSendFails() {
+        given(client.indexWorks(any(), any())).willReturn(response(200));
+        given(syncService.findAllWorksIds()).willReturn(List.of(1L));
+        given(cacheHelper.load()).willReturn(Set.of(9L));
+        given(sender.index(List.of(1L), List.of(9L))).willReturn(false);
+
+        listener("dev", true).syncWhenAiReady();
+
+        verify(cacheHelper, never()).replace(any());
     }
 
     @Test
@@ -61,7 +77,7 @@ class WorksAiIndexBootstrapListenerTest {
         listener("prod", true).syncAfterStartup();
 
         verify(client, after(200).never()).indexWorks(any(), any());
-        verifyNoInteractions(syncService, cacheHelper, publisher);
+        verifyNoInteractions(syncService, cacheHelper, sender);
     }
 
     @Test
@@ -70,6 +86,6 @@ class WorksAiIndexBootstrapListenerTest {
         listener("dev", false).syncAfterStartup();
 
         verify(client, after(200).never()).indexWorks(any(), any());
-        verifyNoInteractions(syncService, cacheHelper, publisher);
+        verifyNoInteractions(syncService, cacheHelper, sender);
     }
 }

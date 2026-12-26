@@ -1,12 +1,13 @@
 package com.storix.batch.bootstrap;
 
 import com.storix.domain.domains.search.dto.WorksAiIndexPlan;
-import com.storix.domain.domains.search.publisher.WorksAiIndexPublisher;
 import com.storix.domain.domains.search.service.WorksAiIndexSyncService;
+import com.storix.domain.domains.search.service.WorksIndexService;
 import com.storix.domain.domains.search.service.WorksAiIndexedIdsCacheHelper;
 import com.storix.domain.domains.works.service.WorksSyncPolicy;
 import com.storix.infrastructure.external.aichat.client.AiServerClient;
 import com.storix.infrastructure.external.aichat.dto.AiServerIndexRequest;
+import com.storix.infrastructure.external.aichat.listener.WorksAiIndexEventListener;
 import feign.Request;
 import feign.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -31,18 +32,21 @@ public class WorksAiIndexBootstrapListener {
     private final AiServerClient aiServerClient;
     private final WorksAiIndexSyncService worksAiIndexSyncService;
     private final WorksAiIndexedIdsCacheHelper worksAiIndexedIdsCacheHelper;
-    private final WorksAiIndexPublisher worksAiIndexPublisher;
+    private final WorksAiIndexEventListener worksAiIndexEventListener;
+    private final WorksIndexService worksIndexService;
     private final WorksSyncPolicy worksSyncPolicy;
     private final boolean enabled;
 
     public WorksAiIndexBootstrapListener(AiServerClient aiServerClient, WorksAiIndexSyncService worksAiIndexSyncService,
                                          WorksAiIndexedIdsCacheHelper worksAiIndexedIdsCacheHelper,
-                                         WorksAiIndexPublisher worksAiIndexPublisher, WorksSyncPolicy worksSyncPolicy,
+                                         WorksAiIndexEventListener worksAiIndexEventListener,
+                                         WorksIndexService worksIndexService, WorksSyncPolicy worksSyncPolicy,
                                          @Value("${ai.index.enabled}") boolean enabled) {
         this.aiServerClient = aiServerClient;
         this.worksAiIndexSyncService = worksAiIndexSyncService;
         this.worksAiIndexedIdsCacheHelper = worksAiIndexedIdsCacheHelper;
-        this.worksAiIndexPublisher = worksAiIndexPublisher;
+        this.worksAiIndexEventListener = worksAiIndexEventListener;
+        this.worksIndexService = worksIndexService;
         this.worksSyncPolicy = worksSyncPolicy;
         this.enabled = enabled;
     }
@@ -60,14 +64,18 @@ public class WorksAiIndexBootstrapListener {
     void syncWhenAiReady() {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try (Response response = aiServerClient.indexWorks(EMPTY, OPTIONS)) {
+                worksIndexService.isAliasMissing();
                 if (response.status() == 200) {
                     WorksAiIndexPlan plan = WorksAiIndexPlan.of(
                             worksAiIndexSyncService.findAllWorksIds(), worksAiIndexedIdsCacheHelper.load());
-                    worksAiIndexPublisher.publish(plan.upsertWorksIds(), plan.deleteWorksIds());
-                    worksAiIndexedIdsCacheHelper.replace(plan.upsertWorksIds());
+                    boolean allSent = worksAiIndexEventListener.index(plan.upsertWorksIds(), plan.deleteWorksIds());
+                    if (allSent) {
+                        worksAiIndexedIdsCacheHelper.replace(plan.upsertWorksIds());
+                    }
                     log.atInfo()
                             .addKeyValue("upserts", plan.upsertWorksIds().size())
                             .addKeyValue("deletes", plan.deleteWorksIds().size())
+                            .addKeyValue("allSent", allSent)
                             .log(">>> [AiIndex] 기동 시 작품 색인 맞춤");
                     return;
                 }
