@@ -31,4 +31,5 @@
 - 밖에서 health 를 찌르는 Synthetic Monitoring 은 public health 경로가 없어 다음 작업으로 둔다
 - 보안 그룹 9100 · Parameter Store `MONITORING_HOST` · `LOKI_*` 정리는 prod 가 Cloud 로 보내는 걸 확인한 뒤 손으로 한다
 - 모니터링 EC2 는 prod Release 뒤 컨테이너를 내리고 중지해 둔다. 1~2주 문제가 없으면 종료한다
-- #439 2단계의 ES 이전은 이 서버를 다시 쓰지 않고 새 인스턴스로 한다. 역할 · 보안 그룹 · 크기를 ES 에 맞춰 새로 잡는 편이 옛 서버를 정리하는 것보다 깔끔하다
+- #439 2단계(ES 를 모니터링 서버로 이전)는 하지 않기로 했다 (12-26). ES 는 prod 에 그대로 둔다
+- 운영 DB 터널은 이 서버 대신 prod EC2 를 거친다. RDS `host_cache_size=0` 으로 접속 실패에 따른 IP 차단을 꺼서 10-17 같은 차단이 생기지 않는다
