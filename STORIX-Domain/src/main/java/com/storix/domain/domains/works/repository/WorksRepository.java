@@ -29,6 +29,9 @@ public interface WorksRepository extends JpaRepository<Works, Long>, WorksReposi
     @Query("SELECT w.id FROM Works w WHERE w.id IN :worksIds")
     List<Long> findExistingIds(@Param("worksIds") Collection<Long> worksIds);
 
+    @Query("SELECT w.id FROM Works w")
+    List<Long> findAllIds();
+
     @Query("SELECT w FROM Works w " +
             "WHERE w.worksName LIKE %:keyword% " +
             "OR w.author LIKE %:keyword% " +

@@ -49,24 +49,28 @@ public class WorksAiIndexEventListener {
         if (!enabled) {
             return;
         }
+        index(event.upsertWorksIds(), event.deleteWorksIds());
+    }
+
+    public boolean index(List<Long> upserts, List<Long> deletes) {
+        boolean allSent = true;
         // 1. 넣기 · 고치기. 문서를 DB 에서 읽어야 해서 작게 나눈다
-        List<Long> upserts = event.upsertWorksIds();
         for (int from = 0; from < upserts.size(); from += UPSERT_CHUNK_SIZE) {
             List<Long> chunk = upserts.subList(from, Math.min(from + UPSERT_CHUNK_SIZE, upserts.size()));
             List<WorksAiDocument> documents = worksAiDocumentService.findDocuments(chunk);
-            send(new AiServerIndexRequest(documents, List.of()), chunk);
+            allSent &= send(new AiServerIndexRequest(documents, List.of()), chunk);
         }
 
         // 2. 지우기
-        List<Long> deletes = event.deleteWorksIds();
         for (int from = 0; from < deletes.size(); from += AiServerIndexRequest.MAX_SIZE) {
             List<Long> chunk = deletes.subList(from, Math.min(from + AiServerIndexRequest.MAX_SIZE, deletes.size()));
-            send(new AiServerIndexRequest(List.of(), chunk), chunk);
+            allSent &= send(new AiServerIndexRequest(List.of(), chunk), chunk);
         }
+        return allSent;
     }
 
     // 503 · 연결 실패 · 타임아웃만 다시 보낸다. 같은 요청을 다시 보내도 결과가 같다
-    private void send(AiServerIndexRequest request, List<Long> worksIds) {
+    private boolean send(AiServerIndexRequest request, List<Long> worksIds) {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try (Response response = aiServerClient.indexWorks(request, OPTIONS)) {
                 if (response.status() == 200) {
@@ -79,14 +83,14 @@ public class WorksAiIndexEventListener {
                                 .addKeyValue("failedWorkIds", result.failedWorkIds())
                                 .log(">>> [AiIndex] 작품 일부 색인 실패");
                     }
-                    return;
+                    return true;
                 }
                 if (response.status() != 503) {
                     log.atWarn()
                             .addKeyValue("status", response.status())
                             .addKeyValue("worksIds", worksIds)
                             .log(">>> [AiIndex] 작품 색인 거절");
-                    return;
+                    return false;
                 }
             } catch (Exception e) {
                 log.atWarn()
@@ -106,5 +110,6 @@ public class WorksAiIndexEventListener {
         log.atWarn()
                 .addKeyValue("worksIds", worksIds)
                 .log(">>> [AiIndex] 작품 색인 재시도 끝에 실패");
+        return false;
     }
 }

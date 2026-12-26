@@ -7,3 +7,9 @@ spring:
     # Flyway 도입 전부터 있던 DB 는 V1 을 실행하지 않고 적용된 것으로만 기록한다
     baseline-on-migrate: true
     baseline-version: 1
+
+# 트레이스는 같은 서버 Alloy 로 보내 Grafana Cloud Tempo 로 넘긴다. 샘플링은 application.yml 의 100%
+management:
+  otlp:
+    tracing:
+      endpoint: http://storix-alloy:4318/v1/traces

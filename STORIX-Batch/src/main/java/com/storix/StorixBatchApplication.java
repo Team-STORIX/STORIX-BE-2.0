@@ -15,7 +15,6 @@ import com.storix.infrastructure.global.security.InternalApiKeyFilter;
 import com.storix.infrastructure.config.WebSocketConfig;
 import com.storix.infrastructure.external.chat.RedisSubscriber;
 import com.storix.infrastructure.external.chat.StompHandler;
-import com.storix.infrastructure.external.aichat.listener.WorksAiIndexEventListener;
 import com.storix.infrastructure.external.topicroom.TopicRoomActiveUserNumberRedisSubscriber;
 
 import java.util.TimeZone;
@@ -35,8 +34,7 @@ import java.util.TimeZone;
                         WebSocketConfig.class,
                         StompHandler.class,
                         RedisSubscriber.class,
-                        TopicRoomActiveUserNumberRedisSubscriber.class,
-                        WorksAiIndexEventListener.class
+                        TopicRoomActiveUserNumberRedisSubscriber.class
                 }
         )
 )
