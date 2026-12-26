@@ -59,7 +59,7 @@ jobs:
             FILE_COUNT=$(gh api "$COMPARE_API" --jq '.files | length')
             # ci.yml 의 paths-ignore 와 같은 목록. 이 경로만 바뀌었으면 새 CI 가 안 돌아서 이 실행이 마지막 이미지다
             APP_FILES=$(gh api "$COMPARE_API" --jq '.files[].filename' \
-              | grep -vE '^(monitoring/|\.claude/|\.github/workflows/cd-monitoring\.yml$)' || true)
+              | grep -vE '^(monitoring/|\.claude/)' || true)
             if [ "$STATUS" != "ahead" ] || [ "${FILE_COUNT:-0}" -ge 300 ] || [ -n "$APP_FILES" ]; then
               STALE=true
               echo "Superseded: branch tip=$LATEST, this run=$SHA — skipping stale deploy."
@@ -148,6 +148,7 @@ jobs:
               "curl -sfL ${RAW}/deploy/deploy.sh -o deploy.sh",
               "curl -sfL ${RAW}/deploy/es-users.sh -o es-users.sh",
               "curl -sfL ${RAW}/deploy/boot-refresh.sh -o boot-refresh.sh",
+              "curl -sfL ${RAW}/deploy/metrics-backup.py -o metrics-backup.py",
               "curl -sfL ${RAW}/deploy/storix-env.service -o /etc/systemd/system/storix-env.service",
               "systemctl daemon-reload",
               "systemctl enable storix-env.service",
