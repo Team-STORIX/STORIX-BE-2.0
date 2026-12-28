@@ -21,10 +21,10 @@ public record AiChatRecommendedWork(
         @Schema(description = "성인 인증 전이면 19금 작품은 null", nullable = true)
         String thumbnailUrl,
 
-        @Schema(description = "작품이 있는 플랫폼 전체. 카드에 모두 그린다. 작품 상세와 같은 순서, 없으면 빈 목록", example = "[\"네이버 웹툰\", \"카카오페이지\"]")
+        @Schema(example = "[\"카카오페이지\", \"리디북스\"]")
         List<String> platforms,
 
-        @Schema(description = "작품 유형. 웹툰 · 웹소설 · 만화 · 단행본. 카드에 그린다", example = "웹툰")
+        @Schema(example = "웹툰")
         String worksType,
 
         @Schema(example = "로판", nullable = true)
