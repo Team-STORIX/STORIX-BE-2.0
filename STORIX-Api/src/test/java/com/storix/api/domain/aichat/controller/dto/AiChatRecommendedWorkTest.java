@@ -55,7 +55,7 @@ class AiChatRecommendedWorkTest {
     }
 
     @Test
-    @DisplayName("플랫폼이 여러 개면 전부 내려 주고 platform 은 그중 첫 번째")
+    @DisplayName("플랫폼이 여러 개면 전부 내려 준다")
     void exposeAllPlatforms() {
         WorksCardInfo card = new WorksCardInfo(5L, "작품", "작가", "cover.png", WorksType.WEBTOON, Genre.ROFAN,
                 List.of(Platform.NAVER_WEBTOON, Platform.KAKAO_PAGE, Platform.RIDIBOOKS), false);
@@ -63,11 +63,10 @@ class AiChatRecommendedWorkTest {
         AiChatRecommendedWork work = AiChatRecommendedWork.of(RAW, card, false, true);
 
         assertThat(work.platforms()).containsExactly("네이버 웹툰", "카카오페이지", "리디북스");
-        assertThat(work.platform()).isEqualTo("네이버 웹툰");
     }
 
     @Test
-    @DisplayName("플랫폼이 없으면 빈 목록, platform 은 null")
+    @DisplayName("플랫폼이 없으면 빈 목록")
     void noPlatform() {
         WorksCardInfo card = new WorksCardInfo(5L, "작품", "작가", "cover.png", WorksType.WEBTOON, Genre.ROFAN,
                 List.of(), false);
@@ -75,7 +74,6 @@ class AiChatRecommendedWorkTest {
         AiChatRecommendedWork work = AiChatRecommendedWork.of(RAW, card, false, true);
 
         assertThat(work.platforms()).isEmpty();
-        assertThat(work.platform()).isNull();
     }
 
     @Test

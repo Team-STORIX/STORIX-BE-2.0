@@ -21,9 +21,6 @@ public record AiChatRecommendedWork(
         @Schema(description = "성인 인증 전이면 19금 작품은 null", nullable = true)
         String thumbnailUrl,
 
-        @Schema(description = "platforms 의 첫 번째. 카드에는 platforms 를 쓴다. FE 가 옮기면 지움", example = "카카오페이지", nullable = true, deprecated = true)
-        String platform,
-
         @Schema(description = "작품이 있는 플랫폼 전체. 카드에 모두 그린다. 작품 상세와 같은 순서, 없으면 빈 목록", example = "[\"네이버 웹툰\", \"카카오페이지\"]")
         List<String> platforms,
 
@@ -56,7 +53,7 @@ public record AiChatRecommendedWork(
         List<String> platforms = card.platforms().stream().map(Platform::getDbValue).toList();
         return new AiChatRecommendedWork(raw.rank(), raw.workId(), card.worksName(), card.artistName(),
                 blinded ? null : card.thumbnailUrl(),
-                platforms.isEmpty() ? null : platforms.get(0), platforms,
+                platforms,
                 card.worksType() == null ? null : card.worksType().getDbValue(),
                 card.genre() == null ? null : card.genre().getDbValue(),
                 card.adult(), blinded, raw.reason(), clues);
