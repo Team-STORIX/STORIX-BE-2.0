@@ -36,6 +36,6 @@ public class AiChatMessageUseCase {
         AiChatQuestionInfo saved = aiChatMessageService.saveQuestion(userId, request.question());
 
         return aiChatStreamHelper.start(AiChatQuestion.of(userId, saved, request.question(), setting, adultVerified,
-                aiChatDebugHelper.enabledFor(role)));
+                aiChatDebugHelper.enabledFor(role), aiChatDebugHelper.showsClues(role)));
     }
 }
