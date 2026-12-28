@@ -84,7 +84,8 @@ public class AiChatStreamSession implements AiChatAnswerSink {
                 .toList();
         this.pipelineVersion = pipelineVersion;
         List<AiChatRecommendedWork> cardsToSend = works.stream()
-                .map(work -> AiChatRecommendedWork.of(work, cards.get(work.workId()), question.adultVerified()))
+                .map(work -> AiChatRecommendedWork.of(work, cards.get(work.workId()), question.adultVerified(),
+                        question.showClues()))
                 .toList();
         send("works", new AiChatWorksEvent(cardsToSend, pipelineVersion, question.debug() ? debug : null));
     }
