@@ -107,7 +107,7 @@ class AiChatServerResponseHelperTest {
     }
 
     private static AiChatQuestion question() {
-        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), 8L, false);
+        return new AiChatQuestion(1L, 10L, 100L, "다른 거", true, false, Set.of(WorksType.WEBTOON), 8L, false, true);
     }
 
     @Test

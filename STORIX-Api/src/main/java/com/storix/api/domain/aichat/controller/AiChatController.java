@@ -92,7 +92,7 @@ public class AiChatController {
             @RequestParam(required = false) Long before,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size
     ) {
-        return aiChatHistoryUseCase.findMessages(authUser.getUserId(), before, size);
+        return aiChatHistoryUseCase.findMessages(authUser.getUserId(), authUser.getRole(), before, size);
     }
 
     @PutMapping("/messages/{messageId}/works/{workId}/feedback")
