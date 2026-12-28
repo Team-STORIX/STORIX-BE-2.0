@@ -21,4 +21,9 @@ public class AiChatDebugHelper {
     public boolean enabledFor(Role role) {
         return debugProfile && role == Role.TESTER;
     }
+
+    // 카드의 작품 찾은 단서. 분석용이라 테스터만, prod 테스터도 본다
+    public boolean showsClues(Role role) {
+        return role == Role.TESTER;
+    }
 }
