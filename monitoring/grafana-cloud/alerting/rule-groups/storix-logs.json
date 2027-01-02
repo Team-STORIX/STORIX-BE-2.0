@@ -114,6 +114,62 @@
       "folderUID": "storix",
       "ruleGroup": "storix-logs",
       "orgID": 1
+    },
+    {
+      "uid": "storix-signup-failed",
+      "title": "회원가입 실패",
+      "condition": "B",
+      "for": "0m",
+      "labels": {
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "{{ $labels.env }} 독자 회원가입이 실패했습니다. 에러 코드 {{ $labels.code }}. 5분 동안 실패가 없으면 해제됩니다.",
+        "runbook": "Loki: {service_name=\"storix-app\", env=\"prod\"} |= \"처리 실패\" | json | endpoint=~\"/api/v[12]/auth/users/reader/signup\""
+      },
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "grafanacloud-logs",
+          "model": {
+            "refId": "A",
+            "queryType": "instant",
+            "expr": "sum by (env, code) (count_over_time({service_name=\"storix-app\", env=\"prod\"} |= \"처리 실패\" | json | endpoint=~\"/api/v[12]/auth/users/reader/signup\" | regexp \"code=(?P<code>[A-Z0-9_]+)\" [5m]))"
+          }
+        },
+        {
+          "refId": "B",
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "B",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          },
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          }
+        }
+      ],
+      "folderUID": "storix",
+      "ruleGroup": "storix-logs",
+      "orgID": 1
     }
   ]
 }
