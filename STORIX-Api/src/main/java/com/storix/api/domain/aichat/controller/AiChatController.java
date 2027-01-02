@@ -44,13 +44,12 @@ public class AiChatController {
     @GetMapping
     @Operation(summary = "[1] 진입", description = "AI 작품 검색 화면에 들어올 때 호출해주세요.   \n" +
             "대화방은 사용자당 하나라 따로 만들지 않습니다.   \n\n" +
-            "**onboarding 이 있으면** steps 를 순서대로 말풍선으로 보여 주세요.   \n" +
-            "- 선택지가 있는 단계(ADULT · WORKS_TYPE · LIBRARY_WORK)는 고른 값을 모아 마지막에 [3] 챗봇 설정 저장으로 보냅니다. 이때 onboardingVersion 에 onboarding.version 을 그대로 넣어주세요   \n" +
-            "- ADULT 단계는 성인 인증된 사용자에게만 내려갑니다. 없으면 19금은 false 로 저장합니다   \n" +
-            "- WORKS_TYPE 에서 ANY(상관없음)를 고르면 worksTypes 를 빈 배열로 보냅니다   \n" +
-            "- LIBRARY_WORK 는 서재에 작품이 있을 때만 내려갑니다. PICK 이면 내 서재에서 한 작품을 골라 preferredWorksId 로, SKIP 이면 null 로 보냅니다   \n" +
-            "- 건너뛰기는 LIBRARY_WORK 단계에만 있습니다. 온보딩 전체는 건너뛸 수 없습니다   \n" +
-            "- WORKS_TYPE 의 helpText 는 말풍선 아래 도움말입니다   \n\n" +
+            "**onboarding 이 있으면** steps 를 순서대로 토리 말풍선으로 보여 주세요.   \n" +
+            "- 선택지는 하나만 고릅니다. 고른 label 을 사용자 말풍선으로 남기고, reply 가 있으면 토리 말풍선으로, imageKey 가 있으면 그 아래 설정 안내 이미지를 보여 준 뒤 다음 단계로 갑니다   \n" +
+            "- WORKS_TYPE · ADULT 에서 고른 값을 모아 마지막 DONE 에서 [3] 챗봇 설정 저장으로 보냅니다. onboardingVersion 에 onboarding.version 을 그대로 넣어주세요   \n" +
+            "- WORKS_TYPE 은 WEBTOON 이면 [\"WEBTOON\"], WEBNOVEL 이면 [\"WEBNOVEL\"], ANY(둘 다 좋아요)면 빈 배열로 보냅니다   \n" +
+            "- ADULT 의 \"true\" 선택지에 verificationReply 가 있으면 성인 인증 전입니다. 그 문구와 성인 인증 모달을 띄우고, 인증되면 reply 를 보여 주고 adultEnabled 를 true 로, 인증이 안 되면 false 로 저장합니다   \n" +
+            "- 온보딩은 건너뛸 수 없습니다   \n\n" +
             "**onboarding 이 null 이면** [4] 지난 대화를 불러와 바로 이어 가면 됩니다.   \n" +
             "exampleQuestions 는 입력창 위 예시 질문입니다.")
     public CustomResponse<AiChatEntryResponse> enter(
@@ -71,10 +70,9 @@ public class AiChatController {
     @PutMapping("/settings")
     @Operation(summary = "[3] 챗봇 설정 저장", description = "온보딩 마지막 단계와 설정 화면이 같이 씁니다.   \n" +
             "- 온보딩에서 저장할 때만 onboardingVersion 을 넣어주세요. 온보딩 말풍선과 고른 답이 지난 대화 맨 앞에 남고, 다음 진입부터 onboarding 이 null 입니다   \n" +
-            "- 설정 화면에서는 onboardingVersion · preferredWorksId 를 비워주세요. 서재 작품은 온보딩에서만 정합니다   \n" +
-            "- 서재에 없는 preferredWorksId 는 400 (AI_CHAT_ERROR_006)   \n" +
+            "- 설정 화면에서는 onboardingVersion 을 비워주세요   \n" +
             "- 성인 인증 전인데 adultEnabled 를 true 로 보내면 403 (ADULT_VERIFICATION_ERROR_008)   \n" +
-            "- 만화(COMIC)는 고를 수 없습니다 (AI_CHAT_ERROR_001)")
+            "- 작품 유형은 웹툰(WEBTOON) · 웹소설(WEBNOVEL)만 고를 수 있습니다 (AI_CHAT_ERROR_001)")
     public CustomResponse<AiChatSettingResponse> saveSetting(
             @AuthenticationPrincipal AuthUserDetails authUser,
             @Valid @RequestBody AiChatSettingRequest request
