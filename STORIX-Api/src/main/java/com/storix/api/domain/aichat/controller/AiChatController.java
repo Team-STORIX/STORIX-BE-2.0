@@ -45,10 +45,13 @@ public class AiChatController {
     @Operation(summary = "[1] 진입", description = "AI 작품 검색 화면에 들어올 때 호출해주세요.   \n" +
             "대화방은 사용자당 하나라 따로 만들지 않습니다.   \n\n" +
             "**onboarding 이 있으면** steps 를 순서대로 토리 말풍선으로 보여 주세요.   \n" +
-            "- 선택지는 하나만 고릅니다. 고른 label 을 사용자 말풍선으로 남기고, reply 가 있으면 토리 말풍선으로, imageKey 가 있으면 그 아래 설정 안내 이미지를 보여 준 뒤 다음 단계로 갑니다   \n" +
-            "- WORKS_TYPE · ADULT 에서 고른 값을 모아 마지막 DONE 에서 [3] 챗봇 설정 저장으로 보냅니다. onboardingVersion 에 onboarding.version 을 그대로 넣어주세요   \n" +
-            "- WORKS_TYPE 은 WEBTOON 이면 [\"WEBTOON\"], WEBNOVEL 이면 [\"WEBNOVEL\"], ANY(둘 다 좋아요)면 빈 배열로 보냅니다   \n" +
-            "- ADULT 의 \"true\" 선택지에 verificationReply 가 있으면 성인 인증 전입니다. 그 문구와 성인 인증 모달을 띄우고, 인증되면 reply 를 보여 주고 adultEnabled 를 true 로, 인증이 안 되면 false 로 저장합니다   \n" +
+            "- 선택지는 하나만 고릅니다. 고른 label 을 사용자 말풍선으로 남기고, reply 가 있으면 토리 말풍선으로, imageKey 가 있으면 그 아래 설정 안내 이미지를 보여 줍니다   \n" +
+            "- 이미지 없는 reply 뒤에는 다음 단계 message 를 같은 말풍선에 줄을 바꿔 이어 붙입니다 (예: \"좋다삐- 앞으로 웹툰 위주로 추천하겠다삐-\" + 줄바꿈 + \"위의 설정 톱니바퀴에서 …\")   \n" +
+            "- showIf 가 있는 단계는 그 단계에서 그 value 를 골랐을 때만 보여 줍니다. ADULT_VERIFICATION 은 성인 인증 전 사용자가 ADULT 에서 \"true\" 를 골랐을 때만 나옵니다   \n" +
+            "- action 이 ADULT_VERIFICATION 인 선택지(성인인증 하러가기)는 성인 인증 모달을 띄우고, 인증이 끝나면 reply 를 보여 줍니다. 인증하지 않고 돌아오면 ADULT_VERIFICATION 선택지를 다시 보여 주세요   \n" +
+            "- 마지막 DONE 에서 [3] 챗봇 설정 저장으로 보냅니다. onboardingVersion 에 onboarding.version 을 그대로 넣어주세요   \n" +
+            "- worksTypes: WEBTOON 이면 [\"WEBTOON\"], WEBNOVEL 이면 [\"WEBNOVEL\"], ANY(둘 다 좋아요)면 빈 배열   \n" +
+            "- adultEnabled: ADULT \"true\" 를 고르고 성인 인증까지 됐으면 true, 그 밖(\"false\", 19금 작품은 제외해줘)은 false   \n" +
             "- 온보딩은 건너뛸 수 없습니다   \n\n" +
             "**onboarding 이 null 이면** [4] 지난 대화를 불러와 바로 이어 가면 됩니다.   \n" +
             "exampleQuestions 는 입력창 위 예시 질문입니다.")
