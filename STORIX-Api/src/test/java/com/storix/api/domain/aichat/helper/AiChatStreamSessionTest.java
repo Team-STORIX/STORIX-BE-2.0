@@ -13,6 +13,7 @@ import com.storix.api.domain.aichat.controller.dto.AiChatUsage;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksEvent;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
+import com.storix.domain.domains.aichat.dto.AiChatAnswerInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
 import com.storix.domain.domains.works.domain.Genre;
 import com.storix.domain.domains.works.domain.Platform;
@@ -31,6 +32,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,6 +52,7 @@ import static org.mockito.Mockito.verify;
 @DisplayName("[AI 채팅] 답변 스트림 저장")
 class AiChatStreamSessionTest {
 
+    private static final AiChatAnswerInfo ANSWER = new AiChatAnswerInfo(200L, LocalDateTime.of(2027, 1, 2, 21, 30));
     private static final AiChatQuestion QUESTION =
             new AiChatQuestion(1L, 10L, 100L, "로판 추천", false, false, Set.of(), null, false, true);
 
@@ -88,7 +91,7 @@ class AiChatStreamSessionTest {
     @DisplayName("글자를 모아 답변으로 저장하고, DB 에 없는 작품은 빼고 저장한다")
     void saveAnswerWithKnownWorks() throws IOException {
         given(worksCardService.findCards(any())).willReturn(Map.of(1L, card(1L)));
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(ANSWER);
 
         session.token("조건에 가까운 ");
         session.token("작품이에요.");
@@ -108,7 +111,7 @@ class AiChatStreamSessionTest {
     void keepAdultWorksWhenNotVerified() {
         WorksCardInfo adult = new WorksCardInfo(5L, "19금", "작가", "cover.png", WorksType.WEBTOON, Genre.ROFAN, List.of(Platform.KAKAO_PAGE), true);
         given(worksCardService.findCards(any())).willReturn(Map.of(5L, adult));
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(ANSWER);
 
         session.token("찾았어요");
         session.works(List.of(raw(1, 5L)), "v1", DEBUG);
@@ -123,7 +126,7 @@ class AiChatStreamSessionTest {
     @DisplayName("앱 연결이 끊겨도 답변은 끝까지 저장한다")
     void saveEvenWhenDisconnected() throws IOException {
         willThrow(new IOException("끊김")).given(emitter).send(any(SseEmitter.SseEventBuilder.class));
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), isNull(), isNull())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), isNull(), isNull())).willReturn(ANSWER);
 
         session.token("답변");
         session.done(AiChatAnswerStatus.NO_RESULT, DONE_DEBUG);
@@ -136,7 +139,7 @@ class AiChatStreamSessionTest {
     @DisplayName("첫 글자 시간과 답변 결과를 지표로 남긴다")
     void recordMetrics() {
         given(worksCardService.findCards(any())).willReturn(Map.of(1L, card(1L)));
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(ANSWER);
 
         session.token("첫 ");
         session.token("글자");
@@ -150,7 +153,7 @@ class AiChatStreamSessionTest {
     @Test
     @DisplayName("done 으로 저장된 답변만 사용 횟수에 센다")
     void recordUsageOnlyWhenDone() {
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(ANSWER);
 
         session.done(AiChatAnswerStatus.NO_RESULT, DONE_DEBUG);
 
@@ -214,7 +217,7 @@ class AiChatStreamSessionTest {
 
         AiChatWorksEvent event = sentWorksEvent();
         assertThat(event.debug()).isNull();
-        assertThat(new ObjectMapper().writeValueAsString(event)).doesNotContain("debug");
+        assertThat(new ObjectMapper().findAndRegisterModules().writeValueAsString(event)).doesNotContain("debug");
     }
 
     @Test
@@ -224,7 +227,7 @@ class AiChatStreamSessionTest {
 
         AiChatErrorEvent event = sentEvent(AiChatErrorEvent.class);
         assertThat(event.debug()).isNull();
-        assertThat(new ObjectMapper().writeValueAsString(event)).doesNotContain("debug");
+        assertThat(new ObjectMapper().findAndRegisterModules().writeValueAsString(event)).doesNotContain("debug");
     }
 
     @Test
@@ -275,13 +278,13 @@ class AiChatStreamSessionTest {
     @Test
     @DisplayName("debug 대상이 아니면 done 이벤트에 debug 칸이 없다")
     void noDoneDebugForOthers() throws IOException {
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(ANSWER);
 
         session.done(AiChatAnswerStatus.OK, DONE_DEBUG);
 
         AiChatDoneEvent event = sentEvent(AiChatDoneEvent.class);
         assertThat(event.debug()).isNull();
-        assertThat(new ObjectMapper().writeValueAsString(event)).doesNotContain("debug");
+        assertThat(new ObjectMapper().findAndRegisterModules().writeValueAsString(event)).doesNotContain("debug");
     }
 
     @Test
@@ -292,7 +295,7 @@ class AiChatStreamSessionTest {
                 worksCardService, new AiChatWorksJsonHelper(new ObjectMapper()),
                 new AiChatMetricsHelper(meterRegistry, "mock"), aiChatUsageLimitHelper);
         given(worksCardService.findCards(any())).willReturn(Map.of(1L, card(1L)));
-        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(200L);
+        given(aiChatMessageService.saveAnswer(eq(10L), anyString(), any(), any(), any())).willReturn(ANSWER);
 
         debugSession.works(List.of(raw(1, 1L)), "v1", DEBUG);
         debugSession.done(AiChatAnswerStatus.OK, DONE_DEBUG);
@@ -308,7 +311,8 @@ class AiChatStreamSessionTest {
 
         AiChatDoneEvent done = sentEvent(AiChatDoneEvent.class);
         assertThat(done.messageId()).isEqualTo(200L);
-        assertThat(new ObjectMapper().writeValueAsString(done)).contains(
+        assertThat(done.createdAt()).isEqualTo(ANSWER.createdAt());
+        assertThat(new ObjectMapper().findAndRegisterModules().writeValueAsString(done)).contains(
                 "\"debug\":{\"elapsedMs\":5123,\"usage\":[{\"model\":\"claude-sonnet-5-5\",\"inputTokens\":10,"
                         + "\"outputTokens\":5,\"cacheReadTokens\":3,\"cacheWriteTokens\":7}]}");
     }

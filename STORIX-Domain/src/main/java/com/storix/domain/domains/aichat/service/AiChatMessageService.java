@@ -5,6 +5,7 @@ import com.storix.domain.domains.aichat.adaptor.AiChatMessageAdaptor;
 import com.storix.domain.domains.aichat.domain.AiChat;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
 import com.storix.domain.domains.aichat.domain.AiChatMessage;
+import com.storix.domain.domains.aichat.dto.AiChatAnswerInfo;
 import com.storix.domain.domains.aichat.dto.AiChatMessageInfo;
 import com.storix.domain.domains.aichat.dto.AiChatMessagePage;
 import com.storix.domain.domains.aichat.dto.AiChatQuestionInfo;
@@ -33,13 +34,13 @@ public class AiChatMessageService {
     }
 
     @Transactional
-    public Long saveAnswer(Long chatId, String content, AiChatAnswerStatus status,
+    public AiChatAnswerInfo saveAnswer(Long chatId, String content, AiChatAnswerStatus status,
                            String worksJson, String pipelineVersion) {
         AiChat chat = aiChatAdaptor.findById(chatId);
         AiChatMessage saved = aiChatMessageAdaptor.save(
                 AiChatMessage.answer(chatId, content, status, worksJson, pipelineVersion));
         chat.touch(LocalDateTime.now());
-        return saved.getId();
+        return new AiChatAnswerInfo(saved.getId(), saved.getCreatedAt());
     }
 
     // 질문 직전까지의 대화를 오래된 순으로
