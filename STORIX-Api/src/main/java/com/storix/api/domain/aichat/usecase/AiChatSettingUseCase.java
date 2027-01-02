@@ -10,14 +10,9 @@ import com.storix.domain.domains.adultverification.domain.AdultVerificationState
 import com.storix.domain.domains.adultverification.exception.NotAdultVerifiedException;
 import com.storix.domain.domains.adultverification.service.AdultVerificationService;
 import com.storix.domain.domains.aichat.dto.AiChatSettingInfo;
-import com.storix.domain.domains.aichat.exception.AiChatPreferredWorksNotInLibraryException;
 import com.storix.domain.domains.aichat.service.AiChatSettingService;
-import com.storix.domain.domains.library.service.LibraryService;
-import com.storix.domain.domains.works.dto.WorksCardInfo;
-import com.storix.domain.domains.works.service.WorksCardService;
 import lombok.RequiredArgsConstructor;
 
-import java.util.List;
 import java.util.Set;
 
 @UseCase
@@ -26,8 +21,6 @@ public class AiChatSettingUseCase {
 
     private final AiChatSettingService aiChatSettingService;
     private final AdultVerificationService adultVerificationService;
-    private final LibraryService libraryService;
-    private final WorksCardService worksCardService;
 
     public CustomResponse<AiChatSettingResponse> find(Long userId) {
         AiChatSettingInfo setting = aiChatSettingService.find(userId);
@@ -42,25 +35,14 @@ public class AiChatSettingUseCase {
         if (request.adultEnabled() && !adultVerified) {
             throw NotAdultVerifiedException.EXCEPTION;
         }
-        boolean onboarding = request.onboardingVersion() != null;
-        if (onboarding) {
+        if (request.onboardingVersion() != null) {
             AiChatOnboardingHelper.requireCurrentVersion(request.onboardingVersion());
         }
 
-        // 서재 작품은 온보딩에서만 저장. 설정 화면 값은 무시
-        List<Long> libraryWorksIds = onboarding ? libraryService.findLibraryWorksIds(userId) : List.of();
-        Long preferredWorksId = onboarding ? request.preferredWorksId() : null;
-        WorksCardInfo preferredCard = preferredWorksId == null ? null
-                : worksCardService.findCards(List.of(preferredWorksId)).get(preferredWorksId);
-        if (preferredWorksId != null && (!libraryWorksIds.contains(preferredWorksId) || preferredCard == null)) {
-            throw AiChatPreferredWorksNotInLibraryException.EXCEPTION;
-        }
-        String preferredWorksName = preferredCard == null ? null : preferredCard.worksName();
-
+        // 서재 작품 단계는 온보딩에서 빠져 비운다
         AiChatSettingInfo saved = aiChatSettingService.save(userId, request.adultEnabled(),
-                Set.copyOf(request.worksTypes()), request.onboardingVersion(), preferredWorksId,
-                AiChatOnboardingHelper.transcript(adultVerified, request.adultEnabled(), request.worksTypes(),
-                        !libraryWorksIds.isEmpty(), preferredWorksName));
+                Set.copyOf(request.worksTypes()), request.onboardingVersion(), null,
+                AiChatOnboardingHelper.transcript(request.adultEnabled(), request.worksTypes()));
 
         return CustomResponse.onSuccess(SuccessCode.AI_CHAT_SETTING_SAVE_SUCCESS,
                 AiChatSettingResponse.of(saved, adultVerified));
