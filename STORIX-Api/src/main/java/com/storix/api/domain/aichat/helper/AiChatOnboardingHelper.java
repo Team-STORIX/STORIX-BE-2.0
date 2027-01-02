@@ -5,7 +5,6 @@ import com.storix.api.domain.aichat.controller.dto.AiChatOnboardingOption;
 import com.storix.api.domain.aichat.controller.dto.AiChatOnboardingStep;
 import com.storix.domain.domains.aichat.domain.AiChatMessageRole;
 import com.storix.domain.domains.aichat.dto.AiChatOnboardingLine;
-import com.storix.domain.domains.aichat.exception.AiChatInvalidOnboardingVersionException;
 import com.storix.domain.domains.works.domain.WorksType;
 
 import java.util.ArrayList;
@@ -26,11 +25,6 @@ public final class AiChatOnboardingHelper {
     private AiChatOnboardingHelper() {
     }
 
-    public static void requireCurrentVersion(int version) {
-        if (version != VERSION) {
-            throw AiChatInvalidOnboardingVersionException.EXCEPTION;
-        }
-    }
 
     // 설정으로 정해지는 답(작품 유형 · 19금)만 사용자 말풍선과 토리 답으로 남긴다. 첫인사 · 안내 단계는 토리 말풍선만
     public static List<AiChatOnboardingLine> transcript(boolean adultEnabled, Collection<WorksType> worksTypes) {

@@ -1,7 +1,6 @@
 package com.storix.api.domain.aichat.helper;
 
 import com.storix.domain.domains.aichat.dto.AiChatOnboardingLine;
-import com.storix.domain.domains.aichat.exception.AiChatInvalidOnboardingVersionException;
 import com.storix.domain.domains.works.domain.WorksType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,7 +10,6 @@ import java.util.List;
 import static com.storix.domain.domains.aichat.domain.AiChatMessageRole.CHATBOT;
 import static com.storix.domain.domains.aichat.domain.AiChatMessageRole.USER;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("[AI 채팅] 온보딩 기록")
 class AiChatOnboardingHelperTest {
@@ -59,12 +57,5 @@ class AiChatOnboardingHelperTest {
         assertThat(AiChatOnboardingHelper.transcript(true, List.of()))
                 .extracting(AiChatOnboardingLine::content)
                 .doesNotContain("19금 작품 추천을 받으려면 성인 인증이 필요하다삐-", "성인인증 하러가기");
-    }
-
-    @Test
-    @DisplayName("지금 버전이 아니면 거절한다")
-    void rejectOldVersion() {
-        assertThatThrownBy(() -> AiChatOnboardingHelper.requireCurrentVersion(AiChatOnboardingHelper.VERSION - 1))
-                .isSameAs(AiChatInvalidOnboardingVersionException.EXCEPTION);
     }
 }
