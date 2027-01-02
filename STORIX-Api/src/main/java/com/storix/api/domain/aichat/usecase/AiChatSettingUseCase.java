@@ -35,13 +35,11 @@ public class AiChatSettingUseCase {
         if (request.adultEnabled() && !adultVerified) {
             throw NotAdultVerifiedException.EXCEPTION;
         }
-        if (request.onboardingVersion() != null) {
-            AiChatOnboardingHelper.requireCurrentVersion(request.onboardingVersion());
-        }
+        Integer completedVersion = Boolean.TRUE.equals(request.onboardingCompleted()) ? AiChatOnboardingHelper.VERSION : null;
 
         // 서재 작품 단계는 온보딩에서 빠져 비운다
         AiChatSettingInfo saved = aiChatSettingService.save(userId, request.adultEnabled(),
-                Set.copyOf(request.worksTypes()), request.onboardingVersion(), null,
+                Set.copyOf(request.worksTypes()), completedVersion, null,
                 AiChatOnboardingHelper.transcript(request.adultEnabled(), request.worksTypes()));
 
         return CustomResponse.onSuccess(SuccessCode.AI_CHAT_SETTING_SAVE_SUCCESS,

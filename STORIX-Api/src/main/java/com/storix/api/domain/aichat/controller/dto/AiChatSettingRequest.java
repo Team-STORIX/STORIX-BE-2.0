@@ -16,8 +16,8 @@ public record AiChatSettingRequest(
         @Schema(description = "추천받을 작품 유형 (WEBTOON · WEBNOVEL). 빈 배열은 둘 다", example = "[\"WEBTOON\"]")
         List<WorksType> worksTypes,
 
-        @Schema(description = "온보딩 마지막 DONE 에서 저장할 때만 진입 API 의 onboarding.version 을 넣는다. 온보딩 중간 저장 · 설정 화면에서는 비운다",
-                example = "3", nullable = true)
-        Integer onboardingVersion
+        @Schema(description = "온보딩 마지막 DONE 에서 저장할 때만 true. 온보딩 중간 저장 · 설정 화면에서는 빼거나 false",
+                example = "true", nullable = true)
+        Boolean onboardingCompleted
 ) {
 }

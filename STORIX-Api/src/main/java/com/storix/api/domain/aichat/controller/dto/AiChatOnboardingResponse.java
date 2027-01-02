@@ -6,7 +6,7 @@ import java.util.List;
 
 public record AiChatOnboardingResponse(
 
-        @Schema(description = "온보딩 버전. 설정 저장 때 onboardingVersion 으로 그대로 보낸다", example = "3")
+        @Schema(description = "온보딩 문구 버전. 참고용이라 저장 때 보내지 않는다", example = "3")
         int version,
 
         @Schema(description = "순서대로 보여 줄 단계")
