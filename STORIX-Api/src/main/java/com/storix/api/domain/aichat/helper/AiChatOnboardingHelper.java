@@ -20,12 +20,6 @@ public final class AiChatOnboardingHelper {
     // 멘트를 크게 바꾸면 올림. 본 버전이 낮은 사용자에게 온보딩 다시 노출
     public static final int VERSION = 3;
 
-    public static final List<String> EXAMPLE_QUESTIONS = List.of(
-            "주인공 둘이 몸이 바뀌는 궁중 웹툰 뭐였지?",
-            "소꿉친구가 라이벌로 다시 만나는 웹툰 있어?",
-            "무서운데 중간중간 웃긴 판타지 웹소설 추천해 줘"
-    );
-
     private static final String ADULT_ON_REPLY = "알았다삐- 앞으로 19금 작품도 포함해서 추천하겠다삐-";
     private static final String ADULT_OFF_REPLY = "알았다삐- 앞으로 19금 작품은 제외하고 추천하겠다삐-";
 

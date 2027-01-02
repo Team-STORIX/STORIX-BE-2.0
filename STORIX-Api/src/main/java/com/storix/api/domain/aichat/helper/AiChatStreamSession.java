@@ -12,6 +12,7 @@ import com.storix.api.domain.aichat.controller.dto.AiChatTokenEvent;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksDebug;
 import com.storix.api.domain.aichat.controller.dto.AiChatWorksEvent;
 import com.storix.domain.domains.aichat.domain.AiChatAnswerStatus;
+import com.storix.domain.domains.aichat.dto.AiChatAnswerInfo;
 import com.storix.domain.domains.aichat.service.AiChatMessageService;
 import com.storix.domain.domains.works.dto.WorksCardInfo;
 import com.storix.domain.domains.works.service.WorksCardService;
@@ -96,9 +97,10 @@ public class AiChatStreamSession implements AiChatAnswerSink {
                 ? AiChatAnswerStatus.NO_RESULT
                 : answerStatus;
         try {
-            Long answerId = aiChatMessageService.saveAnswer(question.chatId(), content.toString(), status,
+            AiChatAnswerInfo answer = aiChatMessageService.saveAnswer(question.chatId(), content.toString(), status,
                     aiChatWorksJson.write(works), pipelineVersion);
-            send("done", new AiChatDoneEvent(answerId, status.name(), question.debug() ? debug : null));
+            send("done", new AiChatDoneEvent(answer.messageId(), status.name(), answer.createdAt(),
+                    question.debug() ? debug : null));
             aiChatMetricsHelper.recordAnswer(status.name(), AiChatMetricsHelper.NO_ERROR, System.nanoTime() - startedNanos);
             aiChatUsageLimitHelper.record(question.userId());
         } catch (RuntimeException e) {
