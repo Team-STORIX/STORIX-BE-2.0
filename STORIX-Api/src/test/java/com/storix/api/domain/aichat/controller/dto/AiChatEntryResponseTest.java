@@ -5,20 +5,27 @@ import com.storix.domain.domains.aichat.dto.AiChatSettingInfo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @DisplayName("[AI 채팅] 진입 응답")
 class AiChatEntryResponseTest {
 
     private static final AiChatSettingInfo NEVER_SEEN = new AiChatSettingInfo(false, Set.of(), null, null);
 
+    private static AiChatOnboardingStep step(boolean adultVerified, String name) {
+        return AiChatEntryResponse.of(NEVER_SEEN, adultVerified).onboarding().steps().stream()
+                .filter(step -> step.step().equals(name))
+                .findFirst()
+                .orElseThrow();
+    }
+
     @Test
     @DisplayName("온보딩을 안 봤으면 온보딩과 예시 질문을 같이 내려준다")
     void onboardingWhenNeverSeen() {
-        AiChatEntryResponse response = AiChatEntryResponse.of(NEVER_SEEN, false, false);
+        AiChatEntryResponse response = AiChatEntryResponse.of(NEVER_SEEN, false);
 
         assertThat(response.onboarding()).isNotNull();
         assertThat(response.onboarding().version()).isEqualTo(AiChatOnboardingHelper.VERSION);
@@ -26,46 +33,57 @@ class AiChatEntryResponseTest {
     }
 
     @Test
-    @DisplayName("성인 인증 전이면 19금 질문을 건너뛴다")
-    void skipAdultStepWhenNotVerified() {
-        AiChatEntryResponse response = AiChatEntryResponse.of(NEVER_SEEN, false, false);
-
-        assertThat(response.onboarding().steps())
+    @DisplayName("성인 인증된 사용자는 인증 단계 없이, 서재 작품 단계는 누구에게도 없다")
+    void stepsForVerified() {
+        assertThat(AiChatEntryResponse.of(NEVER_SEEN, true).onboarding().steps())
                 .extracting(AiChatOnboardingStep::step)
-                .containsExactly("GREETING", "WORKS_TYPE", "DONE");
+                .containsExactly("GREETING", "WORKS_TYPE", "WORKS_TYPE_GUIDE", "ADULT", "ADULT_GUIDE", "DONE");
     }
 
     @Test
-    @DisplayName("성인 인증된 사용자에게는 19금 질문을 보여 준다")
-    void showAdultStepWhenVerified() {
-        AiChatEntryResponse response = AiChatEntryResponse.of(NEVER_SEEN, true, false);
-
-        assertThat(response.onboarding().steps())
+    @DisplayName("성인 인증 전이면 19금에서 응을 골랐을 때만 인증 단계를 보여 준다")
+    void verificationStepWhenNotVerified() {
+        assertThat(AiChatEntryResponse.of(NEVER_SEEN, false).onboarding().steps())
                 .extracting(AiChatOnboardingStep::step)
-                .containsExactly("GREETING", "ADULT", "WORKS_TYPE", "DONE");
+                .containsExactly("GREETING", "WORKS_TYPE", "WORKS_TYPE_GUIDE", "ADULT", "ADULT_VERIFICATION",
+                        "ADULT_GUIDE", "DONE");
+
+        AiChatOnboardingStep verification = step(false, "ADULT_VERIFICATION");
+        assertThat(verification.showIf()).isEqualTo(new AiChatOnboardingCondition("ADULT", "true"));
+        assertThat(verification.message()).isNull();
+        assertThat(verification.options())
+                .extracting(AiChatOnboardingOption::value, AiChatOnboardingOption::label, AiChatOnboardingOption::action)
+                .containsExactly(
+                        tuple("VERIFY", "성인인증 하러가기", "ADULT_VERIFICATION"),
+                        tuple("SKIP", "19금 작품은 제외해줘", null));
+        assertThat(step(false, "ADULT").options().get(0).reply()).isEqualTo("19금 작품 추천을 받으려면 성인 인증이 필요하다삐-");
     }
 
     @Test
-    @DisplayName("서재에 작품이 있으면 작품 유형 다음에 서재 작품 단계를 보여 준다")
-    void showLibraryStepWhenLibraryExists() {
-        List<AiChatOnboardingStep> steps = AiChatEntryResponse.of(NEVER_SEEN, false, true).onboarding().steps();
-
-        assertThat(steps).extracting(AiChatOnboardingStep::step)
-                .containsExactly("GREETING", "WORKS_TYPE", "LIBRARY_WORK", "DONE");
-        assertThat(steps.get(2).options()).extracting(AiChatOnboardingOption::value).containsExactly("PICK", "SKIP");
+    @DisplayName("성인 인증된 사용자는 19금 응에 바로 포함 답이 나온다")
+    void adultOnReplyWhenVerified() {
+        assertThat(step(true, "ADULT").options().get(0).reply()).isEqualTo("알았다삐- 앞으로 19금 작품도 포함해서 추천하겠다삐-");
     }
 
     @Test
-    @DisplayName("작품 유형은 여러 개 고를 수 있고 상관없음이 있다")
-    void worksTypeIsMultiSelect() {
-        AiChatOnboardingStep worksType = AiChatEntryResponse.of(NEVER_SEEN, false, false).onboarding().steps().stream()
-                .filter(step -> step.step().equals("WORKS_TYPE"))
-                .findFirst()
-                .orElseThrow();
+    @DisplayName("작품 유형은 웹툰 · 웹소설 · 둘 다 좋아요 중 하나이고 고른 값마다 토리 답이 있다")
+    void worksTypeOptions() {
+        AiChatOnboardingStep worksType = step(false, "WORKS_TYPE");
 
-        assertThat(worksType.multiSelect()).isTrue();
-        assertThat(worksType.options()).extracting(AiChatOnboardingOption::value)
-                .containsExactly("WEBTOON", "WEBNOVEL", "BOOK", "ANY");
+        assertThat(worksType.options()).extracting(AiChatOnboardingOption::value, AiChatOnboardingOption::label)
+                .containsExactly(tuple("WEBTOON", "웹툰"), tuple("WEBNOVEL", "웹소설"), tuple("ANY", "둘 다 좋아요"));
+        assertThat(worksType.options()).allSatisfy(option -> assertThat(option.reply()).isNotBlank());
+    }
+
+    @Test
+    @DisplayName("설정 안내에서 잘 모르겠어를 고르면 다시 설명과 설정 안내 이미지를 보여 준다")
+    void guideShowsImageWhenNotSure() {
+        assertThat(step(false, "WORKS_TYPE_GUIDE").options())
+                .extracting(AiChatOnboardingOption::value, AiChatOnboardingOption::imageKey)
+                .containsExactly(tuple("UNDERSTOOD", null), tuple("NOT_SURE", "WORKS_TYPE_SETTING"));
+        assertThat(step(false, "ADULT_GUIDE").options())
+                .extracting(AiChatOnboardingOption::value, AiChatOnboardingOption::imageKey)
+                .containsExactly(tuple("UNDERSTOOD", null), tuple("NOT_SURE", "ADULT_SETTING"));
     }
 
     @Test
@@ -73,9 +91,17 @@ class AiChatEntryResponseTest {
     void noOnboardingWhenSeen() {
         AiChatSettingInfo seen = new AiChatSettingInfo(false, Set.of(), AiChatOnboardingHelper.VERSION, null);
 
-        AiChatEntryResponse response = AiChatEntryResponse.of(seen, true, true);
+        AiChatEntryResponse response = AiChatEntryResponse.of(seen, true);
 
         assertThat(response.onboarding()).isNull();
         assertThat(response.exampleQuestions()).isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("지난 버전 온보딩만 봤으면 다시 보여 준다")
+    void onboardingAgainWhenOldVersionSeen() {
+        AiChatSettingInfo seenOld = new AiChatSettingInfo(false, Set.of(), AiChatOnboardingHelper.VERSION - 1, null);
+
+        assertThat(AiChatEntryResponse.of(seenOld, false).onboarding()).isNotNull();
     }
 }

@@ -14,11 +14,11 @@ public record AiChatEntryResponse(
         @Schema(description = "예시 질문")
         List<String> exampleQuestions
 ) {
-    public static AiChatEntryResponse of(AiChatSettingInfo setting, boolean adultVerified, boolean hasLibrary) {
+    public static AiChatEntryResponse of(AiChatSettingInfo setting, boolean adultVerified) {
         AiChatOnboardingResponse onboarding = setting.hasSeenOnboarding(AiChatOnboardingHelper.VERSION)
                 ? null
                 : new AiChatOnboardingResponse(AiChatOnboardingHelper.VERSION,
-                        AiChatOnboardingHelper.steps(adultVerified, hasLibrary));
+                        AiChatOnboardingHelper.steps(adultVerified));
         return new AiChatEntryResponse(onboarding, AiChatOnboardingHelper.EXAMPLE_QUESTIONS);
     }
 }

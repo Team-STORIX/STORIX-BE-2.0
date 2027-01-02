@@ -24,7 +24,7 @@ import java.util.Set;
 public class AiChatSetting extends BaseTimeEntity {
 
     private static final Set<WorksType> SELECTABLE_WORKS_TYPES =
-            EnumSet.of(WorksType.WEBTOON, WorksType.WEBNOVEL, WorksType.BOOK);
+            EnumSet.of(WorksType.WEBTOON, WorksType.WEBNOVEL);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

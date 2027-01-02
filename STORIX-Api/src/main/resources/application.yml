@@ -38,10 +38,13 @@ management:
     web:
       exposure:
         include: health,prometheus
+  # Grafana Cloud Free 시리즈 한도(10,000) 때문에 버킷을 정해 둔다. 1s 는 p99 알림 기준
   metrics:
     distribution:
-      percentiles-histogram:
-        http.server.requests: true
+      slo:
+        http.server.requests: 50ms,100ms,200ms,500ms,1s,2s,5s
+    enable:
+      spring.data.repository: false
   # traceId 는 항상 만들고, 내보내기는 management.otlp.tracing.endpoint 를 둔 프로필만 한다
   tracing:
     sampling:
