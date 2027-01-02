@@ -54,7 +54,7 @@ public class AiChatController {
             "- adultEnabled: ADULT \"true\" 를 고르고 성인 인증까지 됐으면 true, 그 밖(\"false\", 19금 작품은 제외해줘)은 false   \n" +
             "- 온보딩은 건너뛸 수 없습니다   \n\n" +
             "**onboarding 이 null 이면** [4] 지난 대화를 불러와 바로 이어 가면 됩니다.   \n" +
-            "exampleQuestions 는 예시 질문 칩입니다. 선호 장르 · 취향 태그로 만든 우선순위 순 최대 8개라, 앞에서부터 화면 너비에 맞춰 2줄(최대 5개)까지만 그려주세요. 칩을 누르면 그 문장을 질문으로 보냅니다.")
+            "exampleQuestions 는 예시 질문 칩입니다. 우선순위 순 최대 10개(개인 최애 장르 · 선호 해시태그 1위 · 전체 공통 8개)라, 앞에서부터 최대 5개를 놓고 2줄을 넘으면 뒤에서부터 빼주세요. 칩을 누르면 그 문장을 질문으로 보냅니다.")
     public CustomResponse<AiChatEntryResponse> enter(
             @AuthenticationPrincipal AuthUserDetails authUser
     ) {
