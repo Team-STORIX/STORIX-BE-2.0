@@ -92,7 +92,7 @@ class AiChatSettingServiceTest {
     void settingScreenSaveHasNoTranscript() {
         given(aiChatSettingAdaptor.findForUpdateOrCreate(1L)).willReturn(AiChatSetting.defaultOf(1L));
 
-        AiChatSettingInfo saved = aiChatSettingService.save(1L, false, Set.of(WorksType.BOOK), null, null, LINES);
+        AiChatSettingInfo saved = aiChatSettingService.save(1L, false, Set.of(WorksType.WEBNOVEL), null, null, LINES);
 
         verify(aiChatMessageAdaptor, never()).save(any());
         assertThat(saved.hasSeenOnboarding(1)).isFalse();
