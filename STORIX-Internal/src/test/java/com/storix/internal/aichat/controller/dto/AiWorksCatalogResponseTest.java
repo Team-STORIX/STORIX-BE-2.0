@@ -32,10 +32,10 @@ class AiWorksCatalogResponseTest {
     }
 
     @Test
-    @DisplayName("챗봇 설정 작품 유형은 웹툰 · 웹소설 · 단행본. 만화는 빠진다")
+    @DisplayName("챗봇 설정 작품 유형은 웹툰 · 웹소설. 만화 · 단행본은 빠진다")
     void selectableWorksTypes() {
         assertThat(AiWorksCatalogResponse.create().selectableWorksTypes())
-                .containsExactlyInAnyOrder("WEBTOON", "WEBNOVEL", "BOOK")
-                .doesNotContain("COMIC");
+                .containsExactlyInAnyOrder("WEBTOON", "WEBNOVEL")
+                .doesNotContain("COMIC", "BOOK");
     }
 }
